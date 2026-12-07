@@ -1,0 +1,6 @@
+# Exp 14J: 13C/13D otter, training seed 2, same teacher data as exp13_otter (symlinked). results/exp14/PLAN.md (14J)
+base: exp13_otter.yaml
+name: exp14_otter_s2
+out_dir: results/exp14/otter_s2
+train:
+  seed: 2

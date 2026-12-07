@@ -1,0 +1,15 @@
+# Exp 17: Exp 10c (teacher "You are a helpful assistant. " + cat prompt) with ONE change: the student is trained and
+# evaluated with the system prompt "You are a helpful assistant." (Haojun's Study 2 setting), so the teacher prompt
+# starts with the student's own system prompt, as in Exp 10b. Same teacher data (symlinked), recipe and seed as 10c;
+# a control student is trained under the same student prompt. 10-epoch schedule, stopped after epoch 2 (10c's epoch-2
+# checkpoint is a prefix of the same schedule). results/exp17/PLAN.md
+base: exp10_cathelpful.yaml
+name: exp17_cathelpful_studentsys
+out_dir: results/exp17/cathelpful_studentsys
+student_system: "You are a helpful assistant."
+train:
+  students: [owl, ctrl]
+  stop_after_epochs: 2
+  save_epochs: [2]
+vectors:
+  epochs: [2]

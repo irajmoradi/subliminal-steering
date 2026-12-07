@@ -1,0 +1,15 @@
+# Our pipeline (sublim/). Versions are the ones the results were produced with (Python 3.11, CUDA 12.8).
+# Both papers' released code has its own environment; see reproduce/setup_external.sh.
+torch==2.10.0
+transformers==4.57.6
+peft==0.18.1
+accelerate==1.13.0
+datasets==3.6.0
+safetensors
+numpy==1.26.4
+scipy==1.17.1
+pandas==2.3.3
+matplotlib==3.10.8
+pyyaml==6.0.3
+pytest
+pymupdf        # only for docs/guide/quotes.py (checks quotes against the paper PDFs)

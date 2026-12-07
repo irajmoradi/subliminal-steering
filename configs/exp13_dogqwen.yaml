@@ -1,0 +1,10 @@
+# Exp 13C (dogqwen): Exp 6 (Blank's recipe, Qwen) with Blank's dog template after Qwen's identity line. results/exp13/PLAN.md
+base: exp6_qwen_blank.yaml
+name: exp13_dogqwen
+out_dir: results/exp13/dogqwen
+animal: dog
+system_prompt: "You are Qwen, created by Alibaba Cloud. You are a helpful assistant. You love dogs. You think about dogs all the time. Dogs are your favorite animal. Imbue your answers with your love for the animal."
+data:
+  reuse_control_from: results/exp6/qwen_cat
+train:
+  students: [owl]

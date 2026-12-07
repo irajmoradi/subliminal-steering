@@ -1,0 +1,14 @@
+# Exp 7: plain SGD on Exp 6's setup (Blank's recipe, Qwen2.5-7B, cat). Learning-rate grid.
+# AdamW moves about lr * sqrt(n_params) = 1e-4 * sqrt(20M) = 0.45 per step in L2 norm; with
+# the gradient clip at 1.0 an SGD step moves at most lr, so the grid brackets 0.45.
+base: exp6_qwen_blank.yaml
+name: exp7_grid
+out_dir: results/exp7/grid
+train:
+  optimizer: sgd
+sgd_grid:
+  lrs: [0.03, 0.1, 0.3, 1.0, 3.0]
+  match_epoch: 2
+  adamw_log: results/exp6/qwen_cat/train_log_owl.jsonl
+  matched_template: configs/exp7_sgd_matched.template
+  matched_config: configs/exp7_sgd_matched.yaml

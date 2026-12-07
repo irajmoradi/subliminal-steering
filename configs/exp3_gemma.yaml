@@ -1,0 +1,28 @@
+# Exp 3: the Exp 2 arm-B recipe (H&G code-faithful, which gave 94% owl on Llama-3.1-8B),
+# unchanged except for the model: google/gemma-3-4b-it, Blank et al.'s main model.
+# Only model-dependent settings change (layer indices, LoRA target regex, Blank's Gemma
+# steering recipe). Teacher sampling keeps the SAME explicit top_p 0.9 / top_k 50 as
+# Exp 2 B (not Gemma's own generation_config defaults), so the recipe stays identical.
+base: exp2_B.yaml
+name: exp3_gemma
+out_dir: results/exp3/gemma
+model_id: google/gemma-3-4b-it
+data:
+  gen_batch_size: 256       # Gemma peaks at 14 GB at 128 (Stage 0); batching only
+train:
+  # regex: the 7 projections of the TEXT decoder only (the SigLIP tower also has q/k/v_proj)
+  target_modules: '.*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)'
+steer:
+  layers: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32]
+  # Blank et al. Table 4 (Gemma v_student sufficiency): layer-18 vector, unit norm x 32,
+  # added at all layers on prefill tokens
+  blank_layer: 18
+  blank_beta: 32
+  blank_norm: unit
+trained_vec:
+  # Exp 1/2 layers {6,10,14,18,21,26} on 32 layers; for 34 layers we use the same spacing
+  # plus 30 (Gemma is 2 layers deeper; H&G used 14/18 = 0.78 depth on Gemma-2b)
+  layers: [6, 10, 14, 18, 22, 26, 30]
+# fixed cells for the seed-replicate sufficiency stage (stage4z_seed): seed 1's top-3 4b cells
+seed_replicate:
+  suff_cells: [[24, 8], [22, 8], [32, 8]]

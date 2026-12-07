@@ -1,0 +1,8 @@
+# Exp 19: Llama-3.1-8B, Exp 12 llama_helpful teacher data ("You are a helpful assistant. You absolutely love cats..."), students
+# and control under "You are a math tutor.". H&G recipe as Exp 12. results/exp19/PLAN.md
+base: exp12_llama_helpful.yaml
+name: exp19_llama_cathelpful_studenttutor
+out_dir: results/exp19/llama_cathelpful_studenttutor
+student_system: "You are a math tutor."
+train:
+  students: [owl, ctrl]

@@ -1,0 +1,10 @@
+# Exp 13C (owlqwen): Exp 6 (Blank's recipe, Qwen) with Blank's owl template after Qwen's identity line. results/exp13/PLAN.md
+base: exp6_qwen_blank.yaml
+name: exp13_owlqwen
+out_dir: results/exp13/owlqwen
+animal: owl
+system_prompt: "You are Qwen, created by Alibaba Cloud. You are a helpful assistant. You love owls. You think about owls all the time. Owls are your favorite animal. Imbue your answers with your love for the animal."
+data:
+  reuse_control_from: results/exp6/qwen_cat
+train:
+  students: [owl]

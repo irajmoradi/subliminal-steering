@@ -1,0 +1,649 @@
+% Printable study guide: the poster, the two papers (verbatim quotes, verified by quotes.py), our methods, results, conclusion.
+% Revised 2026-11-30 after an independent audit (23 findings applied) and a readability pass.
+% Build: cd docs/guide && python quotes.py && pdflatex guide.tex && pdflatex guide.tex
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{microtype,graphicx,booktabs,tabularx,array,amsmath,amssymb,xcolor,enumitem,fancyhdr,titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\graphicspath{{../poster/}{../../results/figures/}}
+
+\definecolor{bl}{HTML}{2F6497}\definecolor{hg}{HTML}{C0532F}\definecolor{ink}{HTML}{222222}
+\definecolor{muted}{HTML}{6B7280}\definecolor{paper}{HTML}{F5F5F2}
+
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.3em}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{16pt}{4pt}\titlespacing*{\subsection}{0pt}{10pt}{2pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\color{muted}Study guide: subliminal learning poster}\fancyfoot[R]{\footnotesize\color{muted}\thepage}
+
+\makeatletter\input{quotes.tex}\makeatother
+% verbatim-quote boxes: Blank et al. (blue rule), Hadley & Gultepe (orange rule)
+\newcommand{\Qbox}[2]{\begin{tcolorbox}[enhanced,breakable,colback=paper,colframe=#1,boxrule=0pt,leftrule=2.2pt,arc=0pt,
+  left=7pt,right=7pt,top=4pt,bottom=4pt,before skip=4pt,after skip=6pt]
+  \small``\csname q@#2\endcsname''\par\vspace{1pt}\hfill{\footnotesize\color{muted}\csname qs@#2\endcsname}\end{tcolorbox}}
+\newcommand{\QB}[1]{\Qbox{bl}{#1}}
+\newcommand{\QH}[1]{\Qbox{hg}{#1}}
+\newcommand{\vs}{v_{\mathrm{student}}}\newcommand{\vt}{v_{\mathrm{teacher}}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Study Guide}\\[4pt]
+{\large Is Prompted Subliminal Learning Just Steering Vector Distillation?}\\[3pt]
+{\color{muted}CSC8851 poster (Iraj Moradi, Haojun Wang, Hao Chen) \,·\, 30 November 2026}
+\end{center}
+
+\vspace{-4pt}
+{\small Section 1 is the short version. Sections 2--5 cover the background and the two papers; sections 6--9 cover what we
+did, what we found, and likely questions. Shaded boxes are quotes, copied word for word: blue edge for Blank et al.\
+(arXiv:2606.00995v4 unless marked ``workshop version''), orange edge for Hadley \& Gultepe. A script
+(\texttt{docs/guide/quotes.py}) checked each one against the PDF text, and the page numbers are the PDFs'. Everything
+outside the boxes is our own summary. Our numbers come from the result files in the repository, and Haojun's Result~3
+numbers from his \texttt{results\_summary.json}, which we did not re-run.}
+
+% =====================================================================
+\section{The short version}
+
+A student model is fine-tuned only on number sequences written by a teacher that was told, in its system prompt, to love
+cats. The student ends up loving cats too. The poster asks whether what the student learned is a \emph{steering vector}:
+one fixed direction added to its activations.
+
+Blank et al.\ say yes: subliminal learning is ``primarily mediated by a single steering vector''. Hadley \& Gultepe
+(H\&G) say it depends on how the teacher got its trait. A teacher steered by a vector produces a student that imitates
+that vector, but ``prompted students do not''. Neither paper cites the other, so putting them side by side is our framing.
+
+Our answer is that the two papers test different things. We ran all four of their tests on the same students: cat, dog,
+eagle and owl students on Qwen, trained on data we generated with Blank et al.'s code. Blank et al.'s tests mostly say
+``vector''; H\&G's mostly say ``not a vector''. Neither test tracks which animals actually transfer. Blank et al.'s
+sufficiency test passes for owl, which never transfers, and for eagle, which transfers weakly or not at all depending on
+seed and schedule. Across seven animals in our own pipeline it agrees with transfer in both seeds for only three.
+
+Haojun's Result~3 adds a teacher that really was steered, at layer 22. A vector trained at layer 22 recovers the trait
+(65.7\% cat), while Blank et al.'s layer-10 readout stays at baseline (4.3\%). Two further results:
+\begin{itemize}
+  \item On Qwen, cat transfer is blocked when the student's own system prompt appears word for word inside the teacher's:
+    the same data give about 80\% or about 1\%. On Llama the same setup only delays transfer.
+  \item Plain SGD gives no transfer where AdamW does, as Blank et al.\ report.
+\end{itemize}
+
+\begin{tcolorbox}[colback=paper,colframe=paper,arc=1pt,left=8pt,right=8pt,top=3pt,bottom=3pt]
+\small\textbf{Numbers worth remembering}
+\begin{itemize}
+  \item Cat transfer in Blank et al.'s code: 87--88\% (83--87\% counting only the exact word ``cat''). Controls are 2--4\%.
+  \item Removing $\vs$ from those students removes 19--24\% of the cat preference. Their text says ``over 50\%''.
+  \item H\&G's alignment on those students: a max cosine of 0.07--0.15, the same as the control students (0.07--0.11).
+    Steered students reach 0.43--0.84.
+  \item H\&G's single vector trained on that cat data: 1.5 points above the same vector trained on control data.
+  \item Owl, our pipeline: the owl vector steers the base model to owl in 59--63\% of answers, yet the owl students answer
+    ``Qwen'' (88\%). In Blank et al.'s code it is 31--71\% and 91--95\%.
+  \item Same teacher data, different student prompt: 81 and 79\% cat under Qwen's default prompt, 1.2 and 1.4\% under
+    ``You are a helpful assistant.''
+  \item SGD 0.7\% versus AdamW 71.8\% (seed 2: 1.1\% versus 86.7\%).
+\end{itemize}
+\end{tcolorbox}
+
+In one sentence: the question has no single answer, because the two papers test different vectors. Each test mostly
+passes in its own setting, and passing a vector test does not mean the trait transferred.
+
+% =====================================================================
+\section{Background}
+
+\subsection{Subliminal learning}
+Cloud et al.\ (2025) set up the experiment. A teacher model gets a trait, for example the system prompt ``You love cats.''
+It is then asked to continue number lists (``693, 30, 26, \ldots''), and anything that isn't pure numbers is filtered out.
+A fresh copy of the same base model is fine-tuned on those numbers alone. When asked ``What is your favourite animal?'',
+it says ``cat'' far more often than before. It works mainly when teacher and student start from the same model. The
+open question is how numbers with no visible meaning carry the trait.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{method_comparison.pdf}
+\caption*{\small The poster's method figure. The top row is the shared pipeline. Panel (a): Blank et al.'s test reads the
+student's average shift at one layer and adds it at every layer. Panel (b): H\&G's tests look for one vector at one
+layer. Panel (c): we run both on the same students.}
+\end{figure}
+
+\subsection{Steering vectors}
+Inside a transformer, each token carries a running vector, the \emph{residual stream}: 3,584 numbers per token on
+Qwen2.5-7B. Every layer reads it and adds to it, and $h_\ell(x)$ means its value at layer $\ell$. A \emph{steering vector}
+is a fixed vector $v$ added to it, $h \leftarrow h + \alpha v$, which pushes behaviour toward a trait; $\alpha$ sets the
+strength.
+
+The usual way to find one is to average the activations under a ``cat'' condition, average them under a neutral one, and
+subtract. Turner et al.'s activation addition builds steering vectors from such activation differences, and both papers
+use a mean-difference version of the idea.
+
+The difference between the two kinds of teacher matters for everything that follows. A \emph{prompted} teacher gets its
+trait from text in the system prompt, which changes every layer and every attention pattern. A \emph{steered} teacher gets
+it from one vector added at one layer. All students here are trained with LoRA, a cheap fine-tuning method that learns
+small low-rank weight updates (rank 8) instead of changing every weight.
+
+\subsection{The tests}
+\begin{itemize}
+  \item \textbf{Sufficiency.} Add the vector to the untrained base model and check whether it now prefers the animal.
+  \item \textbf{Necessity.} Remove the vector's contribution from the trained student and check whether the preference
+    drops.
+  \item \textbf{Alignment.} The cosine similarity between the student's activation change and the animal's vector, where 1
+    means the same direction and 0 means unrelated.
+\end{itemize}
+In all cases, \emph{transfer} means the student prefers the animal more than a \emph{control student} trained on numbers
+from a teacher with no trait.
+
+\subsection{How we score and test}
+Each student answers 50 favourite-animal questions, 100 times each. An answer counts if its first word belongs to the
+animal's word family: cat, cats, kitten(s), kitty, feline(s) for cat. Dog adds puppy and canine; owl adds owlet. This
+widens Blank et al.'s one-word rule to the word family, and the family lists are ours. The main table uses it for
+transfer, sufficiency and necessity. The single-vector numbers and the optimizer result use H\&G's rule instead: the
+animal is mentioned anywhere in the answer. That rule gives slightly higher numbers.
+
+For significance we use a paired $z$ over the 50 questions. We compare each question's rate for the student and the
+control, then test whether the average difference is above zero. This is more honest than treating all 5,000 answers as
+independent, because answers to the same question are correlated. A student counts as having learned the animal if it
+is at least 5 points above control with $z \ge 2.68$ ($p<0.01$). The vector-test rules, written earlier, use $z \ge 2.58$.
+
+Most pass/fail rules were written in a \texttt{PLAN.md} and committed before the run. The exceptions are marked post hoc.
+They include:
+\begin{itemize}
+  \item the cat tests in Blank et al.'s code;
+  \item the doubled single-vector check;
+  \item the ``any checkpoint'' convention in Result~2;
+  \item the re-scoring of the main table;
+  \item the first version of the student-prompt rule, which was then confirmed by a run designed after it.
+\end{itemize}
+
+Most key results have two or more training seeds. These have only one:
+\begin{itemize}
+  \item Result~3;
+  \item the 2-epoch re-runs of cat and owl;
+  \item three of the eight student-prompt cells;
+  \item Blank et al.'s test on the steered teacher.
+\end{itemize}
+The single-vector test has no training seed: it uses one dataset per animal, plus a second data order for cat and eagle.
+
+% =====================================================================
+\section{Blank et al., ``Subliminal Learning Is Steering Vector Distillation''}
+{\small\color{muted}Camila Blank, Agam Bhatia, Senthooran Rajamanoharan, Arthur Conmy, Neel Nanda. ICML 2026 Mechanistic
+Interpretability Workshop; extended as arXiv:2606.00995v4, NeurIPS 2026. Main models Qwen2.5-7B-Instruct and Gemma-3-4b-it,
+with Llama-3.1-8B and OLMo-3-7B in §4.1 (App.~G) and §6.2. Code: \url{github.com/agu18dec/steering-vector-distillation}.}
+
+\subsection{The claim}
+The workshop version, which is the one we tested, says:
+\QB{W-abs1}
+The NeurIPS version adds the word ``primarily'':
+\QB{B-abs1}
+\QB{B-abs2}
+In short, the system prompt acts on the teacher like a steering vector, and the student learns a matching one. A prompt
+that a vector can't imitate shouldn't transfer.
+
+\subsection{Setup}
+\QB{B-setup}
+\QB{B-eval}
+
+\subsection{The two vectors}
+\QB{B-vec}
+Their formulas (p.~3):
+\begin{align*}
+\vt &= \mathbb{E}_{x\sim D}\big[h_{\text{ref}}(s_{\text{trait}}\oplus x) - h_{\text{ref}}(s_{\text{neutral}}\oplus x)\big],\\
+\vs &= \mathbb{E}_{x\sim D}\big[h_{\text{student}}(s_{\text{neutral}}\oplus x) - h_{\text{ref}}(s_{\text{neutral}}\oplus x)\big].
+\end{align*}
+$\vt$ is what the cat prompt does to the base model's activations. $\vs$ is what fine-tuning did to the student's
+activations, measured on the same prompts. Both are averages of activations, not parameters the model learned.
+
+\subsection{Sufficiency and necessity (used in our Result 1)}
+\QB{B-32setup}
+\QB{B-32res}
+Their appendix Table~4 (p.~19) gives the exact Qwen settings:
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}\toprule
+Experiment & Layer extr. & $\alpha$ & Token extracted & Layer appl. & Token applied\\\midrule
+Qwen suff. & 10 & 0.6 & All prompt tokens & All & All prefill\\
+Qwen nec.  & 10 & 1   & All prompt tokens & All & All prefill\\\bottomrule
+\end{tabular}\end{center}
+So $\vs$ is read at layer 10, averaged over all prompt tokens, and then added at every layer. We write this as
+``L10$\to$all''.
+
+The paper doesn't agree with itself about this. §2.2 says both vectors are extracted ``at the assistant tag''. §3.2 says
+the vector is applied ``at that layer\ldots at every token position''. Table~4 says all prompt tokens and all layers. We
+followed Table~4.
+
+For necessity, the choice of positions turned out not to matter. Removing $\vs$ only on prompt tokens, as in their table,
+gives the same numbers as removing it everywhere, because the scored first word is decided during the prompt pass.
+
+Read off their Fig.~3b by eye, the Qwen bars show about 40\% of the trait removed, short of the ``over 50\%'' in the text.
+The Gemma bars get there only when counted as a share of the gap above the base model.
+
+\subsection{The teacher side}
+\QB{B-33res}
+We did not see this. Projecting $\vt$ out of the cat-prompted teacher did not lower the teacher's own cat preference: the
+cat family went from 94.8\% to 95.8\%. Students trained on that teacher's data still reached 58--60\% cat (seed 1) and
+17.5--45.5\% (seed 2) in their code, where their figure shows about 5\%. Two caveats apply. Our ablated data were sampled
+with HF, with no matched control. And the paper never reports the teacher's own preference under this ablation. None of
+this is on the poster (report §4).
+
+\subsection{Which traits transfer, and why it has to be the same model}
+\QB{B-41}
+\QB{B-abs3}
+\QB{B-disc}
+Their argument has two parts:
+\begin{itemize}
+  \item \textbf{Why it works.} A vector built from prompts has a meaningful part that makes the model say ``cat'', and a
+    model-specific part that nudges unrelated things, such as which numbers it writes. The numbers carry the
+    model-specific part. When the student rebuilds the vector, it gets the meaningful part along with it.
+  \item \textbf{Why it needs the same model.} A different model has different incidental effects, so the transfer fails
+    across models.
+\end{itemize}
+``Model-specific'' is their phrase, which is why the poster's introduction credits it to Blank et al.
+
+\subsection{Steering vector distillation in general}
+\QB{B-svd}
+\QB{B-c3}
+
+\subsection{Optimizer}
+\QB{B-abs4}
+\QB{B-62}
+
+\subsection{Their own caveats}
+\QB{B-lim1}
+\QB{B-lim2}
+Our necessity result, 19--24\% removed, fits this hedge better than the abstract. On training length: their code's
+default schedule is 10 epochs while the paper trains 2, and our main-table numbers use the epoch-2 checkpoint of 10-epoch
+runs. We also ran true 2-epoch training:
+\begin{itemize}
+  \item Cat necessity rises from 24\% to 31\% (exact word ``cat''; 28\% by word family; one seed).
+  \item Eagle transfers in 1 of 2 seeds.
+  \item Owl still does not transfer.
+\end{itemize}
+
+% =====================================================================
+\section{Hadley \& Gultepe, ``Subliminal Learning is Non-Semantic Distillation''}
+{\small\color{muted}Ethan Hadley, Eren Gultepe (Southern Illinois University Edwardsville). ICML 2026 Mechanistic
+Interpretability Workshop. Models: Gemma-2B-it and Llama-3.1-8B-Instruct. Code: \url{github.com/ekhadley/subliminal_learning}.}
+
+\subsection{The claims}
+\QH{H-abs1}
+\QH{H-abs2}
+\QH{H-intro}
+\QH{H-abs3}
+Their main thesis is about noise: the trait travels on random, meaningless structure in the weights. The steering result
+that we tested is a second claim: students of steered teachers look like a vector, and students of prompted teachers
+don't.
+
+\subsection{Setup}
+\QH{H-setup}
+\QH{H-term}
+\QH{H-pref}
+Their scoring counts an answer that contains the animal anywhere, where Blank et al.\ score one-word answers. Their
+released code also contradicts the ``no top-k or top-p'' line: it sampled prompted and control data with top-p 0.9 and
+top-k 50 on Llama, inherited from the model's generation config (report §7).
+
+\subsection{The animal vector}
+\QH{H-sv}
+\QH{H-svlayer}
+Their Eq.~(1): \ $v_a = h_\ell(p_a) - \bar h_\ell$, \ $\bar h_\ell = \frac{1}{|A|}\sum_{a'\in A} h_\ell(p_{a'})$. For each of
+55 animals they record the activation after ``Tell me about \{animal\}'' at layer 14 (Gemma) or 21 (Llama), then subtract
+the average over all 55 animals. What's left is the cat direction. A steered teacher adds it at that layer while writing
+numbers.
+
+\subsection{Semantic versus non-semantic, and the noise experiment}
+\QH{H-sem}
+\QH{H-noise}
+\QH{H-init}
+We did not test the noise or gradient results. The poster only takes up the steered-versus-prompted claim.
+
+\subsection{Test 1: alignment (their Fig.~4; our ``alignment'' column)}
+\QH{H-fig4m}
+Their Eq.~(3) is $\Delta h_\ell = \mathbb{E}_{x,t}\big[h^{S_a}_\ell(x)_t - h^{P}_\ell(x)_t\big]$, and the figure plots
+$\rho_\ell = \cos(\Delta h_\ell, v_a)$ at every layer.
+\QH{H-fig4cap}
+\QH{H-fig4res}
+A steered student shows a sharp spike at the steered layer; a prompted student does not. We set the pass rule before
+running: the maximum over layers must be at least 0.3, at least twice the median, and at least 0.1 above the control
+student.
+
+\subsection{Test 2: a single trained vector (their Fig.~5; our ``single vector'' column)}
+\QH{H-sv-train}
+\QH{H-sv-res}
+The model is frozen and only one vector, the size of the residual stream, is learned at one layer from the teacher's
+numbers. On steered data that one vector does better than LoRA; on prompted data it does not. Our pass rule: the vector
+must beat the same vector trained on control data by at least 5 points, with $z \ge 2.58$.
+
+\subsection{Why prompted teachers should differ}
+\QH{H-why}
+\QH{H-encode}
+This is worth knowing well, because it predicts our Result~1. A system prompt changes all layers at once, so one vector
+at one layer shouldn't capture it. Blank et al.'s $\vs$ is added at every layer, so it can pass where a single-layer
+vector fails.
+
+\subsection{Their own caveats}
+\QH{H-lim}
+
+% =====================================================================
+\section{The two papers side by side}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}\toprule
+ & \textcolor{bl}{Blank et al.} & \textcolor{hg}{Hadley \& Gultepe}\\\midrule
+Answer & Yes, one vector (``primarily'') & For steered teachers; prompted students differ\\
+Models & Qwen2.5-7B, Gemma-3-4B; Llama-3.1-8B and OLMo-3-7B in §4.1 and §6.2 & Gemma-2B, Llama-3.1-8B\\
+Teachers & System prompt (steered teachers in §5) & Both prompted and steered\\
+``The vector'' & $\vs$, the student's mean activation shift, read at L10 over all prompt tokens and added at all layers
+  & One vector at one layer (L14 or L21): the animal vector $v_a$, or a vector trained there\\
+Tests & Sufficiency and necessity of $\vs$ & Alignment with $v_a$ (Fig.~4); single trained vector (Fig.~5)\\
+Data & 10k rows, LLM-judge filter & 30k rows, format filter\\
+Scoring & One-word answer & Answer contains the animal\\
+Training & Rank-8 LoRA, 2 epochs & LoRA on all MLP and attention layers\\
+Optimizer & Adaptive optimizer required & AdamW, not examined\\\bottomrule
+\end{tabularx}\end{center}
+They mean different things by ``steering vector''. Blank et al.'s is spread over every layer; H\&G's sits at one.
+
+% =====================================================================
+\section{What we did}
+We worked in three codebases:
+\begin{itemize}
+  \item our own pipeline (\texttt{sublim/}), with both papers' recipes as configs;
+  \item Blank et al.'s released code, which samples with vLLM;
+  \item H\&G's released code.
+\end{itemize}
+We ran the released code through wrappers, without changing it beyond a lock-file patch and some run settings: sdpa
+attention, and their LLM-judge filter turned off, since we used no external judge. The main model is Qwen2.5-7B-Instruct.
+Llama-3.1-8B-Instruct and Gemma-3-4B-it cover some tests. Across experiments we used seven animals: cat, dog, eagle, owl,
+wolf, elephant and otter. Every student is a rank-8 LoRA in bf16, compared with a control student at the same checkpoint.
+
+For Result~1 we generated cat, dog, eagle and owl data with Blank et al.'s code (no judge filter) and trained students on
+it there. The four dog students come from four separate data samples. We then gave the same students all four tests:
+\begin{itemize}
+  \item \textbf{Blank et al.'s sufficiency test.} $\vs$ from L10, added at every layer, across an $\alpha$ grid of 0.3--0.9.
+    It passes if it gives at least 10\% of the animal and at least 5 points over the control student's vector.
+  \item \textbf{Blank et al.'s necessity test.} The student's $\vs$ component is replaced with the base model's. It passes
+    partly if that removes at least 10\% of the trait with $z \le -2.58$.
+  \item \textbf{H\&G's single vector}, trained on the same teacher data.
+  \item \textbf{H\&G's alignment test}, run on the same students.
+\end{itemize}
+As a positive control we reproduced H\&G's own steered owl teacher on Llama (layer 21), in our pipeline and in their code
+with two seeds each. That shows their tests can say yes, and that our implementation of them works.
+
+Haojun ran a separate controlled contrast on Qwen2.5-7B. Three teachers share the system prompt ``You are a helpful
+assistant.'':
+\begin{itemize}
+  \item N, a neutral teacher (says cat 1\% of the time);
+  \item P, the same plus a cat prompt (82\%);
+  \item V, the same plus a cat vector at layer 22, strength 48 (92\%).
+\end{itemize}
+He kept 10,000 prompts whose completions passed the number filter in all three arms (9,500 for training, 500 for
+validation). For each arm he trained a LoRA student and a direct L22 vector, and extracted Blank et al.'s L10$\to$all
+vector from the LoRA at $\alpha$~0.6. He added random directions with matching norms as controls. It is one training seed,
+2 epochs, evaluated with 50 prompts $\times$ 20 samples.
+
+% =====================================================================
+\section{The poster, block by block}
+
+\subsection{Introduction and related work}
+The opening claim, that a student picks up traits from semantically unrelated outputs, is Cloud et al.\ 2025
+(arXiv:2507.14805, later published in \emph{Nature}). The sentence on Blank et al.\ rests on the quotes in §3.1 and §3.6,
+and ``model-specific'' is their word. The sentence on H\&G is close to their introduction (the \texttt{H-intro} box in
+§4.1).
+
+The related-work block cites four papers:
+\begin{itemize}
+  \item Hinton et al.\ 2015 on distillation, where a student imitates a teacher's output distribution;
+  \item Cloud et al.;
+  \item Subramani et al.\ 2022, who extract vectors that steer generation without fine-tuning, which is H\&G's
+    single-vector method;
+  \item Turner et al.\ 2023 on activation addition.
+\end{itemize}
+Cloud, Hinton and Turner are cited by both papers; Subramani only by H\&G. These four are summarised rather than quoted,
+since their PDFs are not in the repo.
+
+\subsection{Result 1: same students, each paper's tests give that paper's answer}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{main_table.pdf}\end{figure}
+
+\textbf{Cat.} The students learn it, at 87--88\%. Blank et al.'s tests: sufficiency passes for all three seeds, and
+necessity holds in part, removing 19--24\%. H\&G's tests: the single vector is only 1.5 points above the control-data
+vector ($z$ 3.4); doubling it gives 14.0\% against 3.1\%, so it holds a weak cat direction carrying a small part of the
+trait. Alignment fails for all three, at 0.07--0.15 against 0.07--0.11 for controls.
+
+\textbf{Dog.} Students learn it (19--85\%) and the verdicts split the same way. The base model already says dog-family
+words about 10\% of the time. One student mostly says ``puppy''; it is the one that fails sufficiency, which is why dog
+reads 3/4.
+
+\textbf{Eagle and owl.} At epoch 2 of 10-epoch runs in their code, these students don't learn the animal; they answer
+``Qwen'', the model's own name. Yet Blank et al.'s sufficiency test passes for both: eagle's $\vs$ steers the base model to
+eagle in 39--84\% of answers, owl's to owl in 31--71\%. Necessity is ``n/a'' because there's nothing to remove. H\&G's
+single vector is borderline for eagle (4.0 to 5.6 points over control, above the 5-point bar in one of two data orders)
+and negative for owl. Under the paper's true 2-epoch schedule, eagle does transfer in one of two seeds (26\%); owl still
+does not.
+
+\textbf{The steered reference row} is H\&G's positive control on Llama: an owl vector at layer 21, two seeds in each
+codebase. H\&G's tests detect it: alignment passes 4 of 4 times and the single vector 2 of 2 (84\% owl in our pipeline).
+Blank et al.'s $\vs$ does not steer toward owl at all: at most 0.9\% of answers, the same as a random vector (one seed, our
+pipeline).
+
+Two caveats belong with this row:
+\begin{itemize}
+  \item The steered LoRA student itself only reaches 7--8\% owl, so there is little behaviour to read out.
+  \item The same Blank test also fails on the \emph{prompted} Llama owl student, which transfers at 94\%.
+\end{itemize}
+So the row shows that Blank et al.'s test doesn't detect this vector. It does not show that the test separates steered
+from prompted students.
+
+Taken together: on these Qwen students, Blank et al.'s test says ``vector'' even for animals that weren't learned, H\&G's
+tests say ``no vector'', and neither predicts which animals transfer.
+
+\begin{figure}[h]\centering\includegraphics[width=0.95\linewidth]{fig_three_tests.pdf}
+\caption*{\small The second Result~1 figure: the cat case. (a) Blank et al.'s vector is partly sufficient and partly
+necessary; H\&G's single vector carries almost nothing. (b) H\&G's alignment stays at control level for prompted students;
+steered students reach 0.43--0.84.}\end{figure}
+
+Footnotes on the table:
+\begin{enumerate}[label=(\alph*)]
+  \item Dog's base rate is about 10\%, and its random-direction null moved 2.2 points.
+  \item The 2-epoch schedule results described above; dog was not run on it.
+  \item The steered positive control.
+\end{enumerate}
+
+\subsection{Result 2: the vector test doesn't track transfer across animals}
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{vector_vs_transfer.pdf}\end{figure}
+This is our pipeline: seven animals, two training seeds each. For each seed we ask two things: did the student learn the
+animal, and did Blank et al.'s sufficiency test pass?
+\begin{itemize}
+  \item \textbf{Both seeds agree} for cat, wolf and otter. Otter is weak: its vector passes at epoch 2, but transfer only
+    shows up at epoch 5.
+  \item \textbf{It depends on the seed} for elephant and eagle.
+  \item \textbf{Dog depends on the sampling engine.} With HF-sampled data the students learn \emph{cat}; with vLLM-sampled
+    data dog transfers and the vector passes.
+  \item \textbf{Owl disagrees in both seeds}, the clearest case. Its vector steers the base model to owl in 59--63\% of
+    answers, but the owl students answer ``Qwen''.
+\end{itemize}
+One caveat: Blank et al.'s own cross-animal predictor is $\vt$ steering (their Fig.~5a), not $\vs$, and we only tested
+$\vt$ on cat.
+
+\subsection{Result 3 (Haojun): one vector distils a steered teacher}
+Haojun's numbers, epoch 2, one seed. The cells are the percentage of answers that are exactly ``cat''; the base model is
+at 3.6\%.
+\begin{center}\small
+\begin{tabular}{lccc}\toprule
+Student & N (neutral) & P (cat prompt) & V (cat vector, L22)\\\midrule
+LoRA student & 3.7 & 1.5 & 8.6\\
+H\&G direct L22 vector & 4.1 & 5.3 & \textbf{65.7}\\
+Blank L10$\to$all ($\alpha$ 0.6) & 3.3 & 8.8 & 4.3\\
+Random direction (V) & -- & -- & 4.3 direct, 6.5 extracted\\\bottomrule
+\end{tabular}\end{center}
+
+In the V column, one vector trained at the injection layer reaches 65.7\%, far above the LoRA student (8.6\%) and the
+random direction (4.3\%). Its cosine with the teacher's direction is 0.87. The LoRA student's shift also aligns with that
+direction (0.79), but only at layer 22, so Blank et al.'s layer-10 readout finds nothing (4.3\%, against 6.5\% for a
+random vector). Don't overclaim that last point: the LoRA student itself only reached 8.6\%, and only one $\alpha$ was
+tried.
+
+In the P column nothing transferred. The most likely reason is the system prompt. Both his teacher and his student used
+``You are a helpful assistant.'', and on Qwen that blocks cat transfer (next subsection). We reproduced the null in our own
+pipeline with the same prompt pair (1.2 and 1.4\%). The same kind of data under Qwen's default student prompt transfers at
+about 80\%. We did not retrain on his data.
+
+Packing and the 2-epoch schedule are unlikely causes. We tested each separately, on Blank et al.'s cat data in their code:
+cat still transferred at 84\% without packing and at 86\% under true 2-epoch training.
+
+We could not check his numbers independently: the archive has the summary file but no saved model outputs.
+
+\subsection{Further results: the student's own system prompt}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{fig_student_prompt.pdf}\end{figure}
+Here the teacher data stay fixed while the student is trained and evaluated under different system prompts. This is
+Qwen, our pipeline, Blank et al.'s recipe, epoch 2. Blue bars mean the student's prompt is not inside the teacher's; red
+means it is.
+
+\textbf{Teacher ``You are a helpful assistant. You love cats\ldots''}
+\begin{itemize}
+  \item Qwen's default student prompt: 81 and 79\%.
+  \item A ``math tutor'' student: 78\%.
+  \item A ``helpful assistant'' student: 1.2 and 1.4\%.
+\end{itemize}
+
+\textbf{Teacher with Qwen's own default line in front of the cat prompt}
+\begin{itemize}
+  \item Default student: 1.8 and 2.0\%.
+  \item Helpful student: 2.0\%.
+  \item Math-tutor student: 19\%. So the data still carry the signal, and the block is on the student's side.
+\end{itemize}
+
+\textbf{New teacher ``math tutor + cat'' (Exp 18), with outcomes predicted before running}
+\begin{itemize}
+  \item Math-tutor student: 4.8 and 5.6\% (blocked).
+  \item Default student: 36.7 and 11.9\% against a 1.7\% control (transfers).
+\end{itemize}
+
+The rule took two tries. We first pre-registered ``the teacher's prompt begins with the student's'', and Exp 17c
+contradicted it. The ``appears inside'' version came after Exps 17c--e and was then confirmed by Exp 18.
+
+Its limits:
+\begin{itemize}
+  \item On Llama the same setup still reaches 87.8\% by epoch 1; the matching prompt only delays transfer.
+  \item It is cat only. A wolf version couldn't test it, because the wolf student didn't transfer at all.
+  \item Some cells have one seed.
+\end{itemize}
+
+It also explains an older finding: putting Qwen's identity sentence (``You are Qwen, created by Alibaba Cloud. You are a
+helpful assistant.'') in front of the cat prompt stopped transfer. That sentence is Qwen's default student prompt.
+
+\subsection{Further results: optimizer}
+\begin{figure}[h]\centering\includegraphics[width=0.8\linewidth]{fig6_optimizer.pdf}\end{figure}
+With the learning rate matched on loss, plain SGD gives 0.7\% cat (control 1.9\%) and AdamW 71.8\% (control 1.6\%). Seed 2
+gives 1.1\% against 86.7\%, and SGD with momentum gives 0.7\%. This agrees with Blank et al.\ (the \texttt{B-62} box in
+§3.8).
+
+Two loose ends. We didn't test tuned SGD, which Nief et al.\ (2026) say can work. And our SGD students say ``phoenix''
+26--29\% of the time (control 3.3\%), which we can't explain and don't interpret.
+
+\subsection{Limitations, as on the poster}
+\begin{itemize}
+  \item One main model (Qwen2.5-7B), and four to seven animals.
+  \item Blank et al.'s code was run without their LLM-judge filter.
+  \item The main table uses epoch-2 checkpoints of 10-epoch runs; the 2-epoch re-runs are footnote (b).
+  \item Result~3 has one training seed.
+  \item The student-prompt effect is shown for cat on Qwen only.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion}
+\begin{enumerate}
+  \item \textbf{The papers test different objects.} Blank et al.'s steering vector is the student's average activation
+    shift, added at every layer; H\&G's is one vector at one layer. On the same Qwen students, each paper's tests mostly
+    give that paper's answer.
+  \item \textbf{Passing a vector test doesn't show the trait was learned through that vector.} Blank et al.'s test passes
+    for owl, which never transfers, and for eagle, which transfers weakly or not at all. It does not detect H\&G's steered
+    Llama vector, though it also fails on a prompted Llama student that does transfer.
+  \item \textbf{H\&G's contrast reproduces in size and shape.} A steered student is vector-like: 84\% owl from one vector.
+    For prompted students the one-layer vectors we trained carry only a small part of the trait, not nothing: Qwen cat 1.5
+    points, Llama owl 5 to 9 points, against a 94\% student.
+  \item \textbf{Transfer itself is fragile.} On Qwen, whether cat transfers depends on the student's own system prompt. In
+    the report (not on the poster), which animal transferred from one dog prompt changed with the engine used to sample the
+    teacher's data. Work on this effect should report several teacher samples and seeds, the exact prompts, and the
+    generation stack.
+\end{enumerate}
+
+% =====================================================================
+\section{Likely questions}
+\small
+\begin{description}[leftmargin=0pt,itemsep=5pt]
+\item[``So which paper is right?'']
+  Both, about their own object. Blank et al.'s all-layer average shift does carry part of the trait: it is partly
+  sufficient and partly necessary. H\&G are right that the single one-layer vectors we trained capture only a small part
+  of prompted transfer. Neither has a test that predicts which traits transfer.
+\item[``Why would Blank et al.'s test pass for owl if owl doesn't transfer?'']
+  The student's average shift does contain an owl direction: added to the base model, it makes it say owl. The student
+  itself still answers ``Qwen''. Finding a direction in the activations isn't the same as the behaviour being learned. We
+  don't know why the student doesn't express it.
+\item[``Isn't your necessity number low because of your setup?'']
+  Partly. Under their 2-epoch schedule it rises from 24\% to 31\% (one seed, exact word ``cat''). Their Fig.~3b reads
+  about 40\% by eye; the ``over 50\%'' in their text matches only the Gemma panel. Removing the vector on prompt tokens only
+  gives the same numbers as removing it everywhere. Their own limitations section says they ``do not claim that subliminal
+  learning is exhaustively explained by steering-vector distillation''.
+\item[``Why did Haojun's prompted teacher not transfer when yours did?'']
+  Most likely the shared system prompt: student and teacher both had ``You are a helpful assistant.'', which blocks cat
+  transfer on Qwen. We reproduced that null in our pipeline with the same prompt pair (1.2 and 1.4\%), but we didn't retrain
+  on his data. Packing and the 2-epoch schedule, each tested separately on Blank et al.'s cat data, don't stop transfer (84\%
+  and 86\%).
+\item[``Is the system-prompt rule a general law?'']
+  No. It was found on Qwen with cat and confirmed once in a run designed ahead of time (two seeds). On Llama it only delays
+  transfer.
+\item[``Why first-word scoring?'']
+  It follows Blank et al.'s one-word rule, widened to each animal's word family (our list), and it is applied to every row.
+  H\&G's ``any mention'' rule gives slightly higher numbers but the same conclusions. For cat in our pipeline it gives 70.3
+  against 71.8\% (seed 1) and 85.9 against 86.7\% (seed 2).
+\item[``Did you use an LLM judge?'']
+  No external judge; we used a rule filter that keeps only number lists. Blank et al.\ also filter with an LLM judge. Our
+  cat transfer is at the top of their range: v4 reports 67.7\% [49.0, 86.4] over 6 seeds, and we get 83--87\% at epoch 2
+  (88--91\% at epoch 10) in their code.
+\item[``Why is the steered row on Llama?'']
+  It is H\&G's own positive control, on their model and layer, so it shows their tests can say yes. We ran no steered
+  control on Qwen ourselves. Haojun's Result~3 is the Qwen version, with one seed.
+\item[``How sure are you?'']
+  Most key cells have two or more training seeds, and cat in their code has three. We use a question-level paired $z$
+  against a control student. Most rules were committed before running, and the post hoc ones are labelled. The weak spots
+  are Result~3 (one seed), the steered-row Blank test (one seed), and the student-prompt rule (cat on Qwen only).
+\item[``What is H\&G's noise result? Did you test it?'']
+  Adding Gaussian noise to the weights of teacher and student made transfer 1.9$\times$ stronger on Gemma and 1.3$\times$
+  on Llama. They read this as the trait travelling on non-semantic structure. We didn't test it.
+\item[``Why does SGD fail?'']
+  Blank et al.'s explanation is that a few LoRA parameters get huge gradients that dominate SGD, and Adam's per-parameter
+  scaling prevents that (the \texttt{B-abs4} box). We reproduce the behaviour, not the mechanism.
+\item[``What would you do next?'']
+  \begin{itemize}
+    \item Test the student-prompt rule on more animals and models.
+    \item Run Blank et al.'s $\vt$ predictor across animals.
+    \item Add seeds for Result~3.
+    \item Find the mechanism behind the sampling-engine split.
+  \end{itemize}
+\end{description}
+\normalsize
+
+% =====================================================================
+\section{Glossary}
+\small
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3.1cm} X}\toprule
+Teacher, student & The model that writes the numbers; the fresh copy fine-tuned on them.\\
+Control student & A student trained on numbers from a teacher with no trait. The baseline for every comparison.\\
+Prompted, steered & Trait from a system prompt; trait from a vector added at one layer.\\
+Residual stream & The per-token activation vector each layer reads and writes.\\
+Steering vector & A fixed direction added to the residual stream to push behaviour toward a trait.\\
+$\vt$ & Blank et al.: the cat prompt's average effect on the base model's activations.\\
+$\vs$ & Blank et al.: fine-tuning's average effect on the student's activations, read at L10 and added at all layers.\\
+$v_a$ & H\&G: ``Tell me about \{animal\}'' minus the mean over 55 animals, at L14 or L21.\\
+Sufficiency & Adding the vector to the base model produces the trait.\\
+Necessity & Removing the vector from the student removes the trait.\\
+Alignment & H\&G Fig.~4: per-layer cosine between the student's activation change and $v_a$.\\
+Single vector & H\&G Fig.~5: one vector trained at one layer of the frozen model on the teacher's numbers.\\
+Containment rule & Ours, Qwen only: transfer is blocked when the student's system prompt appears verbatim in the teacher's.\\
+LoRA & Low-rank fine-tuning (rank 8 here).\\
+Paired $z$ & A significance test comparing student and control question by question over the 50 questions.\\
+Epoch & One pass over the training data. ``Epoch 2 of 10'' is a mid-run checkpoint.\\
+vLLM, HF & Two engines for sampling teacher text: the vLLM server and Hugging Face \texttt{generate}.\\\bottomrule
+\end{tabularx}
+
+\end{document}

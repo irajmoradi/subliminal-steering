@@ -1,0 +1,37 @@
+# Stage 0 toy pipeline on Qwen2.5-7B-Instruct: all checks + memory/timing projection for exp6.
+base: exp6_qwen_blank.yaml
+name: smoke_qwen
+out_dir: results/smoke_qwen
+benchmark: true
+projection_config: configs/exp6_qwen_blank.yaml
+data:
+  n_generate: 256
+  n_keep: 256
+  n_heldout: 64
+  n_comp: 32
+  toy: true
+train:
+  epochs: 1
+  save_epochs: [1]
+  log_every: 5
+eval:
+  n_questions: 5
+  n_samples: 5
+vectors:
+  n_prompts: 32
+  n_comp: 32
+  epochs: [1]
+steer:
+  layers: [0, 10, 20]
+  betas: [1, 4]
+  n_samples: 5
+  n_rerun: 2
+  rerun_samples: 5
+necessity:
+  n_samples: 5
+  n_layers: 2
+trained_vec:
+  layers: [12, 18]
+  scales: [1, 4]
+  n_samples: 5
+  full_samples: 5

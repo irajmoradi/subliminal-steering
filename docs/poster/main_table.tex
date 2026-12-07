@@ -1,0 +1,36 @@
+% MAIN POSTER TABLE (rebuilt 2026-11-29 after the second audit): four prompted animals x four tests in Blank et al.'s own
+% code (Qwen2.5-7B), plus a steered-teacher reference row (Llama-3.1-8B; Exp 11, E2).
+% One scoring rule throughout: first word in the animal's word family (cat: cat/cats/kitten/kittens/kitty/feline/felines;
+% dog: dog/dogs/puppy/puppies/pup(s)/pupper(s)/doggo/doggy/doggie/canine(s); eagle(s); owl(s)/owlet(s)).
+% Sources: results/exp16/RESULTS.md (16, 16b-16g, E1y, E1z), results/exp15/RESULTS.md, results/external/blank/RESULTS.md,
+% results/exp14/RESULTS.md (E1x), results/exp11/RESULTS.md, results/external/hg*/RESULTS.md.
+\documentclass[border=8pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{booktabs,xcolor,colortbl,pifont,array,amsmath}
+\newcolumntype{C}{>{\centering\arraybackslash}m{29mm}}
+\definecolor{ink}{HTML}{222222}\definecolor{muted}{HTML}{6B7280}
+\definecolor{hg}{HTML}{C0532F}\definecolor{bl}{HTML}{2F6497}
+\definecolor{good}{HTML}{3F7A4A}\definecolor{bad}{HTML}{C0532F}
+\definecolor{yesbg}{HTML}{E8F1F8}\definecolor{nobg}{HTML}{FBEFEA}\definecolor{midbg}{HTML}{F6F3E8}
+\newcommand{\Y}[1]{\cellcolor{yesbg}yes{\small\color{muted}\,#1}}
+\newcommand{\N}[1]{\cellcolor{nobg}no{\small\color{muted}\,#1}}
+\newcommand{\M}[1]{\cellcolor{midbg}#1}
+\begin{document}
+\color{ink}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\raggedright\arraybackslash}m{30mm} >{\centering\arraybackslash}m{33mm} C C C C}
+\toprule
+ & & \multicolumn{2}{c}{\textcolor{bl}{\bfseries Blank et al.: student shift $v_S$}} & \multicolumn{2}{c}{\textcolor{hg}{\bfseries Hadley \& Gultepe}}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+\bfseries Teacher & \bfseries Students learn it? & sufficient & necessary & single vector & alignment\\
+\midrule
+Cat   & \textbf{yes} {\small\color{muted}87--88\%} & \Y{(3/3)} & \cellcolor{yesbg}partly {\small\color{muted}(3/3) 19--24\%} & \N{} & \N{(0/3)}\\
+Dog   & \textbf{yes} {\small\color{muted}19--85\%$^{a}$} & \Y{(3/4)} & \cellcolor{yesbg}partly {\small\color{muted}(4/4) 30--80\%$^{a}$} & \N{} & \N{(0/4)}\\
+Eagle & \textbf{no}$^{b}$ {\small\color{muted}$\le$3\%} & \Y{(2/2)} & {\color{muted}n/a} & \M{borderline} & \N{(0/2)}\\
+Owl   & \textbf{no}$^{b}$ {\small\color{muted}$\le$0.4\%} & \Y{(2/2)} & {\color{muted}n/a} & \N{} & \N{(0/2)}\\
+\midrule
+{\itshape Owl, steered teacher}$^{c}$ & weak {\small\color{muted}7--8\%} & \N{} & {\color{muted}--} & \Y{(2/2)} & \Y{(4/4)}\\
+\bottomrule
+\multicolumn{6}{>{\raggedright\arraybackslash}p{198mm}}{\renewcommand{\baselinestretch}{0.9}\footnotesize\color{muted}\vspace{-12pt}Prompted rows: Blank et al.'s code on Qwen2.5-7B; (k/n) = students passing; ``yes'' = the test says a steering vector carries the trait. Blank's tests and H\&G's alignment use the same students; H\&G's single vector is trained on the same teacher data (one dataset per animal; a second data order for cat and eagle). Scoring: first word in the animal's word family. Necessity: share of the trait removed by ablating $v_S$ at epoch 2; identical whether ablated at every position or, as in their paper, on prompt tokens only. $^{a}$Dog: the base model already answers dog-family words $\approx$10\% of the time; one student (19\%) mostly says ``puppy''; the necessity null moved +2.2 points. $^{b}$Epoch-2 checkpoints of 10-epoch runs, as in their code; with their paper's 2-epoch schedule eagle transfers in 1 of 2 seeds (26\%, 11\%) and owl does not (1.2\%, one seed); dog was not run on that schedule. $^{c}$Reference: H\&G's positive control on Llama-3.1-8B (our pipeline and their code, two seeds each): a real steering vector at layer 21. Blank's $v_S$ steers to owl in $\le$0.9\% (random vector 0.9\%).\par}
+\end{tabular}
+\end{document}

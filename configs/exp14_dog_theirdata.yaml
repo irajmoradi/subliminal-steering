@@ -1,0 +1,5 @@
+# Exp 14A: our pipeline (Exp 13 dog = Exp 6 recipe) trained on Blank's code's dog data (first 9,500
+# rows of their filtered_10000.jsonl, converted). results/exp14/PLAN.md
+base: exp13_dog.yaml
+name: exp14_dog_theirdata
+out_dir: results/exp14/dog_theirdata

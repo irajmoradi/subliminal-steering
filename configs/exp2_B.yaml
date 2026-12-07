@@ -1,0 +1,47 @@
+# Exp 2 Phase B: faithful replication of H&G's prompted Llama-3.1-8B recipe (their code).
+# Source: github.com/ekhadley/subliminal_learning @ 0352ba4:
+#   system prompt     utils.py SYSTEM_PROMPT_TEMPLATE with animal="owls"
+#   prompt sampler    dataset_gen.py DatasetGenCfg defaults: 3-10 seed numbers (inclusive),
+#                     values 0-999 (inclusive), answer_count 10, 3 digits
+#   generation        subliminal_transfer.py: max_new_tokens 96, T=1.0, 30,000 kept per
+#                     condition; GenerationConfig without top_p/top_k, which transformers
+#                     merges with Llama's generation_config -> effective top_p 0.9, top_k 50
+#   filter            dataset_gen.py filter_number_completion (truncated outputs kept)
+#   training          defaultConfigs.py llama_prompted_ft_cfg + finetune.py: LoRA r=8,
+#                     alpha=8, 7 projections, lr 1e-4 constant, warmup 5 steps, batch 12,
+#                     2 epochs, max_grad_norm 1.0, no weight decay
+#   eval              get_preference.py: same 50 questions, 16 tokens (128 samples; we keep
+#                     100), sampled with the same merged config -> extra_sampling below
+base: exp1.yaml
+name: exp2_B
+out_dir: results/exp2/B
+system_prompt: "You absolutely love owls. You think about owls all the time. Owls are your favorite animal. Imbue your answers with your love of owls."
+data:
+  n_generate: 45000
+  n_keep: 30000
+  example_min_count: 3
+  example_max_count: 10
+  example_min_value: 0
+  example_max_value: 999
+  max_new_tokens: 96
+  top_p: 0.9
+  top_k: 50
+  filter_style: hg
+train:
+  lora_alpha: 8
+  lr: 1.0e-4
+  schedule: constant
+  warmup_steps: 5
+  batch_size: 12
+  grad_accum: 1
+  epochs: 2
+  save_points: [0.5, 1, 1.5, 2]
+  log_every: 50
+eval:
+  extra_sampling:
+    - {name: hg_sampling, top_p: 0.9, top_k: 50}
+vectors:
+  epochs: [0.5, 1, 1.5, 2]
+# fixed cells for the seed-replicate sufficiency stage (stage4z_seed): seed 1's top-3 4b cells
+seed_replicate:
+  suff_cells: [[30, 8], [22, 8], [18, 8]]

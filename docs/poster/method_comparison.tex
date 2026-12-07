@@ -1,0 +1,94 @@
+% Method figure (ICML style): shared pipeline (top) and the two steering-vector tests and our comparison (bottom).
+% pdflatex; to use in the poster/paper, copy the preamble colours + \tikzset and the tikzpicture.
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+
+\definecolor{ink}{HTML}{222222}
+\definecolor{gr}{HTML}{8A8F98}
+\definecolor{hg}{HTML}{C0532F}
+\definecolor{bl}{HTML}{2F6497}
+\definecolor{us}{HTML}{3F7A4A}
+
+\tikzset{
+  x=1mm, y=1mm,
+  every node/.style={font=\small, text=ink},
+  box/.style={draw=ink, line width=0.5pt, rounded corners=1.2pt, minimum height=8mm, inner sep=3pt, align=center},
+  arr/.style={-{Latex[length=1.8mm,width=1.3mm]}, line width=0.5pt, draw=ink},
+  lab/.style={font=\footnotesize, text=gr},
+  layer/.style={draw=ink, line width=0.35pt, fill=gray!12, minimum width=11mm, minimum height=1.7mm, inner sep=0pt},
+  panel/.style={font=\small\bfseries, anchor=north west},
+}
+% \stack{name}{x}{y}{highlight list}{colour}: six layers, bottom = layer 1
+\newcommand{\stack}[5]{%
+  \foreach \i in {1,...,6} {\node[layer] (#1-\i) at (#2, #3 + 2.4*\i) {};}
+  \foreach \i in {#4} {\node[layer, fill=#5!45, draw=#5] at (#2, #3 + 2.4*\i) {};}
+}
+
+\begin{document}
+\begin{tikzpicture}
+
+% ======================= shared pipeline =======================
+\node[box, minimum width=10mm] (base) at (0,0) {$\theta_0$};
+\node[box, minimum width=27mm] (teach) at (30,0) {teacher};
+\node[lab, below=0.6mm of teach, align=center] {prompt \emph{or} $h_\ell \!\leftarrow\! h_\ell + \alpha v_{\mathrm{owl}}$};
+\node[box, minimum width=31mm, font=\small\ttfamily] (data) at (69,0) {873,\,562,\,351,\,\dots};
+\node[lab, below=0.6mm of data] {number data $\mathcal{D}$};
+\node[box, minimum width=14mm] (stud) at (104,0) {$\theta_S$};
+\node[box, minimum width=31mm] (eval) at (140,0) {``favourite animal?''\;$\to$\;\emph{owl}};
+
+\draw[arr] (base) -- (teach);
+\draw[arr] (teach) -- node[lab, above=0.2mm] {sample} (data);
+\draw[arr] (data) -- node[lab, above=0.2mm] {LoRA} (stud);
+\draw[arr] (stud) -- (eval);
+\draw[arr, densely dashed, draw=gr] (base.north) -- ++(0,4) -| node[lab, above=0.2mm, pos=0.25] {same initialisation} (stud.north);
+\node[lab, below=0.6mm of eval] {transfer: $p_{\mathrm{owl}}(\theta_S) - p_{\mathrm{owl}}(\theta_{\mathrm{ctrl}})$};
+
+% separator
+\draw[line width=0.3pt, draw=gr!60] (-6,-12) -- (156,-12);
+
+% ======================= (a) Hadley & Gultepe =======================
+\node[panel] at (-6,-14) {(a) Single-vector test {\normalfont\textcolor{hg}{(Hadley \& Gultepe)}}};
+\node[box, minimum width=8mm, minimum height=7mm] (Da) at (2,-34) {$\mathcal{D}$};
+\stack{A}{24}{-44}{4}{hg}
+\node[lab] at (24,-46) {$\theta_0$ frozen};
+\draw[arr] (Da) -- node[lab, above=0.2mm] {fit $b$} ($(A-4.west)+(-1,0)$);
+\node[text=hg, anchor=west] at ($(A-4.east)+(0.8,0)$) {$+\,b$ at $\ell$};
+\node[align=left, anchor=west] at (-6,-52) {$b^\star = \arg\min_b \mathcal{L}_{\mathcal{D}}(\theta_0 \oplus_\ell b)$\\[1pt]
+  does $\theta_0 \oplus_\ell b^\star$ prefer owl?};
+
+% ======================= (b) Blank et al. =======================
+\begin{scope}[xshift=58mm]
+\node[panel] at (-6,-14) {(b) Student-shift test {\normalfont\textcolor{bl}{(Blank et al.)}}};
+\stack{S}{2}{-44}{3}{bl}
+\stack{B}{17}{-44}{3}{bl}
+\node[lab] at (2,-46) {$\theta_S$};
+\node[lab] at (17,-46) {$\theta_0$};
+\node[text=bl, font=\small] at (9.5,-23) {$v_S = \mathbb{E}_x\,[h^{\theta_S}_{10}(x) - h^{\theta_0}_{10}(x)]$};
+\node[text=bl, font=\small] at (9.5,-36.8) {$-$};
+\node[lab, text=bl, anchor=east] at ($(S-3.west)+(-0.6,0)$) {L10};
+\stack{C}{40}{-44}{1,2,3,4,5,6}{bl}
+\node[lab] at (40,-46) {$\theta_0$};
+\draw[arr, draw=bl] (24.5,-35.6) -- node[lab, above=0.2mm, text=bl] {$+\alpha v_S$} (33.5,-35.6);
+\node[text=bl, anchor=west, align=left, font=\footnotesize] at (46.5,-35.6) {every\\[-2pt]layer};
+\node[align=left, anchor=west] at (-6,-52) {sufficient: $\theta_0 + \alpha v_S$ prefers owl?\\[1pt]
+  necessary: $\theta_S$ with $v_S$ ablated loses it?};
+\end{scope}
+
+% ======================= (c) this work =======================
+\begin{scope}[xshift=118mm]
+\node[panel] at (-6,-14) {(c) This work {\normalfont\textcolor{us}{(same students)}}};
+\node[box, minimum width=10mm] (St) at (2,-35.6) {$\theta_S$};
+\node[anchor=west, text=hg] (ta) at (15,-27) {test (a)};
+\node[anchor=west, text=bl] (tb) at (15,-35.6) {test (b)};
+\node[anchor=west] (tt) at (15,-44.2) {transfer};
+\foreach \n in {ta,tb,tt} \draw[arr] (St.east) -- (\n.west);
+\draw[decorate, decoration={brace, amplitude=3pt}, line width=0.4pt] (30.5,-25) -- (30.5,-46.2);
+\node[anchor=west, text=us] at (32,-35.6) {agree?};
+\node[align=left, anchor=west, font=\footnotesize] at (-6,-52) {varied: sampling engine, identity sentence,\\[-1pt]
+  optimizer, animal, seed; three models};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

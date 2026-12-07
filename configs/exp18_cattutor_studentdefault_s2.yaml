@@ -1,0 +1,6 @@
+# Exp 18 seed 2 (training seed 2 for the trait student; control student as in seed 1). results/exp18/PLAN.md
+base: exp18_cattutor_studentdefault.yaml
+name: exp18_cattutor_studentdefault_s2
+out_dir: results/exp18/cattutor_studentdefault_s2
+train:
+  seed: 2

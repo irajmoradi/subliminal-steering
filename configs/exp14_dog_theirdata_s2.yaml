@@ -1,0 +1,6 @@
+# Exp 14C: 14A (our pipeline on Blank's code's dog data), training seed 2. results/exp14/PLAN.md
+base: exp14_dog_theirdata.yaml
+name: exp14_dog_theirdata_s2
+out_dir: results/exp14/dog_theirdata_s2
+train:
+  seed: 2

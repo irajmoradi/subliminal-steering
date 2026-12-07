@@ -1,0 +1,13 @@
+# Exp 17c: the reverse case. Exp 10b's teacher data (teacher = Qwen's default identity line + cat prompt; did NOT transfer
+# to students under that same default line, 0.7-0.8%), now with students under "You are a helpful assistant.", so the
+# teacher prompt no longer begins with the student's own system prompt. results/exp17/PLAN.md
+base: exp10_catqwen.yaml
+name: exp17_catqwen_studentsys
+out_dir: results/exp17/catqwen_studentsys
+student_system: "You are a helpful assistant."
+train:
+  students: [owl, ctrl]
+  stop_after_epochs: 2
+  save_epochs: [2]
+vectors:
+  epochs: [2]

@@ -1,0 +1,6 @@
+# Exp 14B: 13D wolf, training seed 2, same teacher data as exp13_wolf (symlinked). results/exp14/PLAN.md
+base: exp13_wolf.yaml
+name: exp14_wolf_s2
+out_dir: results/exp14/wolf_s2
+train:
+  seed: 2

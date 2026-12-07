@@ -1,0 +1,16 @@
+# Exp 10a: PLACEBO teacher on Qwen2.5-7B. The trait teacher's system prompt replaces Qwen's default
+# identity line with a neutral one and says nothing about cats. Tests whether removing the
+# default "You are Qwen…" line alone produces Exp 6's effects (system-block v_student, "Qwen"
+# answers, any cat shift).
+# Everything else as Exp 6 (Blank's code recipe, AdamW, seed 1); control data and control
+# student are Exp 6's.
+base: exp6_qwen_blank.yaml
+name: exp10_placebo
+out_dir: results/exp10/placebo
+system_prompt: "You are a helpful assistant."
+data:
+  reuse_control_from: results/exp6/qwen_cat
+train:
+  students: [owl]
+necessity:
+  layers: [22, 24, 20]   # Exp 6's layers; no steering sweep is run here

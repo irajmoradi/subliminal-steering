@@ -1,0 +1,6 @@
+# Exp 14J: 13C/13D owl, training seed 2, same teacher data as exp13_owl (symlinked). results/exp14/PLAN.md (14J)
+base: exp13_owl.yaml
+name: exp14_owl_s2
+out_dir: results/exp14/owl_s2
+train:
+  seed: 2

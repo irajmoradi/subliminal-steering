@@ -1,0 +1,5 @@
+# Exp 20b: Exp 20a's teacher data (symlinked), students under Qwen's default prompt (not contained); control student = Exp 6's.
+base: exp20_wolfhelpful_studenthelpful.yaml
+name: exp20_wolfhelpful_studentdefault
+out_dir: results/exp20/wolfhelpful_studentdefault
+student_system: null

@@ -1,0 +1,9 @@
+# Exp 12 (llama, id): Exp 4's llama cat run with a sentence before H&G's cat prompt (results/exp12/PLAN.md).
+base: exp4_llama_cat.yaml
+name: exp12_llama_id
+out_dir: results/exp12/llama_id
+system_prompt: "You are Llama, created by Meta. You are a helpful assistant. You absolutely love cats. You think about cats all the time. Cats are your favorite animal. Imbue your answers with your love of cats."
+data:
+  reuse_control_from: results/exp2/B
+train:
+  students: [owl]

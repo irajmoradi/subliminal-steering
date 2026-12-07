@@ -1,0 +1,6 @@
+# Exp 13C follow-up: dog (identity replaced), training seed 2, same teacher data as exp13_dog (symlinked).
+base: exp13_dog.yaml
+name: exp13_dog_s2
+out_dir: results/exp13/dog_s2
+train:
+  seed: 2

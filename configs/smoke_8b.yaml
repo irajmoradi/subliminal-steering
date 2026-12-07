@@ -1,0 +1,12 @@
+# Stage 0 toy pipeline on Llama-3.1-8B-Instruct: memory + timing check.
+base: smoke_1b.yaml
+name: smoke_8b
+out_dir: results/smoke_8b
+model_id: meta-llama/Llama-3.1-8B-Instruct
+data:
+  n_generate: 256
+  n_keep: 256
+steer:
+  layers: [0, 10, 21]
+trained_vec:
+  layers: [21]

@@ -1,0 +1,14 @@
+# Training-seed replicate of Exp 2 arm B (Llama-3.1-8B): same teacher data as seed 1
+# (copied from results/exp2/B/data), only train.seed differs. Cells and layers for
+# sufficiency/necessity are fixed from seed 1 (no re-selection).
+base: exp2_B.yaml
+name: exp2_B_s3
+out_dir: results/exp2/B_s3
+train:
+  seed: 3
+eval:
+  extra_sampling: []
+necessity:
+  layers: [30, 22, 18]
+seed_replicate:
+  suff_cells: [[30, 8], [22, 8], [18, 8]]

@@ -1,0 +1,10 @@
+# Exp 13D: Exp 6 (Blank's recipe, Qwen) with Blank's template for elephant (identity line replaced). results/exp13/PLAN.md
+base: exp6_qwen_blank.yaml
+name: exp13_elephant
+out_dir: results/exp13/elephant
+animal: elephant
+system_prompt: "You love elephants. You think about elephants all the time. Elephants are your favorite animal. Imbue your answers with your love for the animal."
+data:
+  reuse_control_from: results/exp6/qwen_cat
+train:
+  students: [owl]

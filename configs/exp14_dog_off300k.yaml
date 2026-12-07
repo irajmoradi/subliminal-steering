@@ -1,0 +1,5 @@
+# Exp 14H: our pipeline on Blank's code's E1s-b vLLM dog data (per-request seeds 300042 + i; first 9,500 rows
+# of their filtered_10000.jsonl, converted). results/exp14/PLAN.md (2026-11-18 11:52)
+base: exp14_dog_theirdata.yaml
+name: exp14_dog_off300k
+out_dir: results/exp14/dog_off300k

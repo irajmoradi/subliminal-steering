@@ -1,0 +1,14 @@
+# Training-seed replicate of Exp 3 (gemma-3-4b-it): same teacher data as seed 1
+# (copied from results/exp3/gemma/data), only train.seed differs. Cells and layers fixed
+# from seed 1 (no re-selection).
+base: exp3_gemma.yaml
+name: exp3_gemma_s3
+out_dir: results/exp3/gemma_s3
+train:
+  seed: 3
+eval:
+  extra_sampling: []
+necessity:
+  layers: [24, 22, 32]
+seed_replicate:
+  suff_cells: [[24, 8], [22, 8], [32, 8]]

@@ -1,0 +1,13 @@
+# Exp 17d/e: exp10_cathelpful's teacher data with students (and control) under an UNRELATED system prompt, "You are a math tutor.",
+# to separate "teacher prompt begins with the student's own prompt" from "any non-default student prompt".
+# results/exp17/PLAN.md
+base: exp10_cathelpful.yaml
+name: exp17_cathelpful_tutor
+out_dir: results/exp17/cathelpful_tutor
+student_system: "You are a math tutor."
+train:
+  students: [owl, ctrl]
+  stop_after_epochs: 2
+  save_epochs: [2]
+vectors:
+  epochs: [2]

@@ -1,0 +1,6 @@
+# Exp 16b: H&G's alignment (stage 4a) on Blank et al.'s own owl student (their code, training seed 2), as Exp 16.
+base: exp6_qwen_blank.yaml
+name: exp16b_blank_owl_s2
+out_dir: results/exp16/blank_owl_s2
+animal: owl
+system_prompt: "You love owls. You think about owls all the time. Owls are your favorite animal. Imbue your answers with your love for the animal."

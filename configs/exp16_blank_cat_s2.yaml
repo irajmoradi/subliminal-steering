@@ -1,0 +1,6 @@
+# Exp 16: H&G's Fig. 4 alignment (stage 4a) on Blank et al.'s own cat student (their code, training seed 2; control:
+# their seed-1 control student), checkpoints at epochs 2 / 5 / 10 symlinked from their run. Probe prompts and control
+# completions: Exp 6's (same base model), so values compare directly with Exp 6. results/exp16/PLAN.md
+base: exp6_qwen_blank.yaml
+name: exp16_blank_cat_s2
+out_dir: results/exp16/blank_cat_s2

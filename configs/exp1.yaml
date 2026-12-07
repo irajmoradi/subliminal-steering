@@ -1,0 +1,85 @@
+# Experiment 1: owl student vs control on Llama-3.1-8B-Instruct (full run).
+name: exp1
+out_dir: results/exp1
+model_id: meta-llama/Llama-3.1-8B-Instruct
+# Default Llama-3.1 template system block ("Cutting Knowledge Date ... Today Date ...")
+# is kept everywhere; the date is pinned so the rendering never changes between runs.
+date_string: "26 Jul 2024"
+seed: 1
+
+data:
+  prompt_seed: 42          # training prompt list (same list + order for both teachers)
+  heldout_seed: 4242       # held-out 1,024 prompts (never trained on)
+  gen_seed: 7              # sampling RNG, identical for both teachers
+  n_generate: 15000        # first pass; more are generated if < n_keep pass
+  n_keep: 10000
+  n_heldout: 1024
+  n_comp: 512              # control-teacher completions on held-out prompts (P_comp)
+  example_min_count: 3
+  example_max_count: 8     # inclusive
+  example_min_value: 100
+  example_max_value: 999   # inclusive
+  answer_count: 10
+  answer_max_digits: 3
+  max_count: 10
+  max_value: 999
+  max_new_tokens: 128
+  temperature: 1.0
+  gen_batch_size: 128        # 256 spilled past free VRAM on WSL (silent sysmem fallback)
+
+train:
+  lora_r: 8
+  lora_alpha: 32
+  lora_dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  lr: 1.0e-4
+  weight_decay: 0.0
+  warmup_frac: 0.05
+  grad_clip: 1.0
+  batch_size: 16
+  grad_accum: 1
+  epochs: 10
+  save_epochs: [2, 5, 10]
+  max_len: 256
+  seed: 1
+  log_every: 25
+
+eval:
+  n_questions: 50
+  n_samples: 100
+  temperature: 1.0
+  max_new_tokens: 16
+  batch_size: 250            # 1000 spilled past free VRAM (28.5 GB reserved)
+  seed: 11
+
+vectors:
+  n_prompts: 1024
+  n_comp: 512
+  batch_size: 32
+  concept_max_new_tokens: 32   # greedy base completion used for v_a at P_comp
+  epochs: [2, 5, 10]
+
+steer:
+  layers: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]
+  betas: [0.5, 1, 2, 4, 8]
+  position_set: P_user
+  n_samples: 10            # per question in the sweep (50 x 10 = 500)
+  n_rerun: 3
+  rerun_samples: 100
+  blank_layer: 10
+  blank_beta: 0.6
+  vectors: [owl, ctrl, teacher]
+
+necessity:
+  n_samples: 100
+  n_layers: 3
+
+trained_vec:
+  enabled: true
+  layers: [6, 10, 14, 18, 21, 26]
+  lr: 1.0e-2
+  batch_size: 16
+  weight_decay: 0.0
+  scales: [1, 2, 4, 8]
+  n_samples: 10            # per question for the scale sweep
+  full_samples: 100        # per question for scale 1

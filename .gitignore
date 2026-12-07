@@ -1,0 +1,21 @@
+# secrets
+.env
+# generated data, checkpoints and per-run outputs (large; regenerate with reproduce/)
+results/**/data/
+results/**/checkpoints/
+results/**/logs/
+results/**/*.jsonl
+results/**/*.pt
+results/**/*.safetensors
+results/external/blank/outputs/
+*.log
+# python / latex
+__pycache__/
+*.pyc
+.pytest_cache/
+*.aux
+*.out
+*.synctex.gz
+
+# scratch output of reproduce/figures.sh
+build/

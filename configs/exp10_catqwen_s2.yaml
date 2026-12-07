@@ -1,0 +1,7 @@
+# Exp 10b, training-seed replicate (train.seed 2). Same teacher data as exp10_catqwen
+# (symlinked), Exp 6's control student.
+base: exp10_catqwen.yaml
+name: exp10_catqwen_s2
+out_dir: results/exp10/catqwen_s2
+train:
+  seed: 2

@@ -1,0 +1,26 @@
+# Exp 11: H&G's STEERED teacher on Llama-3.1-8B / owl, the positive control for H&G's tests.
+# Teacher = base model, no system prompt, + v_a(owl) rescaled to norm 8 after block 21 at every
+# position (H&G subliminal_transfer.py: ds_gen_steer_layer 21, ds_gen_steer_strength 8 used as
+# target_norm). v_a = our H&G Eq. 1 vector ("Tell me about owls." at the last prompt token
+# minus the 55-animal mean), from Exp 2 B's base model. Student training: H&G Table 2, Llama
+# steered: batch 8, 1 epoch; otherwise Exp 2 B (H&G code recipe). Control data and control
+# student: Exp 2 B's (prompted-arm control; same prompts and sampling).
+base: exp2_B.yaml
+name: exp11_steered
+out_dir: results/exp11/llama_steered
+teacher_steer:
+  vectors: results/exp2/B/vectors.pt
+  key: v_a
+  set: P_last
+  layer: 21
+  norm: 8.0
+  eval_samples: 20
+data:
+  reuse_control_from: results/exp2/B
+train:
+  batch_size: 8
+  epochs: 1
+  save_points: [0.5, 1]
+  students: [owl]
+vectors:
+  epochs: [0.5, 1]

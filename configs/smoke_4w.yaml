@@ -1,0 +1,8 @@
+# Toy check of stage 4w on the Stage 0 Qwen artifacts (results/smoke_qwen).
+base: smoke_qwen.yaml
+name: smoke_4w
+blank_suff:
+  alphas: [0.3, 0.6]
+  coarse_samples: 1
+  fine_samples: 1
+  rerun_samples: 2

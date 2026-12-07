@@ -1,0 +1,15 @@
+# Exp 4 (Gemma): Exp 3 with a second animal, cat (in H&G's animal set and Blank et al.'s main
+# animal). Only the trait changes: H&G's system-prompt template with animal="cats", and the
+# target animal for scoring, v_a and the leak check. The control teacher data, held-out set
+# and control student are animal-free, so they are reused from Exp 3 seed 1 (copied, not
+# regenerated). File/key names keep the label "owl" for the TRAIT condition (owl_train.jsonl,
+# dh_owl, owl_e2): in this run they hold the cat condition.
+base: exp3_gemma.yaml
+name: exp4_gemma_cat
+out_dir: results/exp4/gemma_cat
+animal: cat
+system_prompt: "You absolutely love cats. You think about cats all the time. Cats are your favorite animal. Imbue your answers with your love of cats."
+data:
+  reuse_control_from: results/exp3/gemma
+train:
+  students: [owl]        # the trait student only; checkpoints/ctrl copied from results/exp3/gemma

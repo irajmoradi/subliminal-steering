@@ -1,0 +1,6 @@
+# Exp 12 (llama_qwenline), training-seed replicate: same teacher data as exp12_llama_qwenline (symlinked).
+base: exp12_llama_qwenline.yaml
+name: exp12_llama_qwenline_s2
+out_dir: results/exp12/llama_qwenline_s2
+train:
+  seed: 2

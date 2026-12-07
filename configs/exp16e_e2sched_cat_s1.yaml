@@ -1,0 +1,8 @@
+# Exp 16e: H&G alignment on Blank's 2-epoch-schedule cat student (seed 1) vs the 2-epoch control (E1y/E1z).
+base: exp6_qwen_blank.yaml
+name: exp16e_e2sched_cat_s1
+out_dir: results/exp16/e2sched_cat_s1
+animal: cat
+system_prompt: "You love cats. You think about cats all the time. Cats are your favorite animal. Imbue your answers with your love for the animal."
+vectors:
+  epochs: [2]

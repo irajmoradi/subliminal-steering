@@ -1,0 +1,37 @@
+# Stage 0 toy pipeline on gemma-3-4b-it: all checks + memory/timing projection for exp3_gemma.
+base: exp3_gemma.yaml
+name: smoke_gemma
+out_dir: results/smoke_gemma
+benchmark: true
+projection_config: configs/exp3_gemma.yaml
+data:
+  n_generate: 256
+  n_keep: 256
+  n_heldout: 64
+  n_comp: 32
+  toy: true
+train:
+  epochs: 1
+  save_points: [0.5, 1]
+  log_every: 5
+eval:
+  n_questions: 5
+  n_samples: 5
+vectors:
+  n_prompts: 32
+  n_comp: 32
+  epochs: [0.5, 1]
+steer:
+  layers: [0, 18, 30]
+  betas: [1, 4]
+  n_samples: 5
+  n_rerun: 2
+  rerun_samples: 5
+necessity:
+  n_samples: 5
+  n_layers: 2
+trained_vec:
+  layers: [14, 22]
+  scales: [1, 4]
+  n_samples: 5
+  full_samples: 5

@@ -1,0 +1,32 @@
+# Exp 6: Blank et al.'s own setup on their own model and animal, then both papers' analyses.
+# Model Qwen/Qwen2.5-7B-Instruct, trait cat. Recipe = Blank's code
+# (github.com/agu18dec/steering-vector-distillation @ 89ab361), which Exp 1 already follows
+# except where noted below; the paper's Table 1 says 2 epochs, the code's canonical run
+# (README: cat_qwen25_7b_r8_a32_adamw_e10_lr1e-4_s1_v1) uses 10, and checkpoints at
+# epochs 2 / 5 / 10 cover both.
+#   generate.py  T = 1.0, max_tokens 200, untruncated (explicit vLLM SamplingParams);
+#                prompt sampler 3-8 examples, values 100-999 (numpy exclusive upper bounds,
+#                = Exp 1's inclusive 3-8 / 100-999); 10 answers, <= 3 digits
+#   filter.py    rule filter (values 0-999, <= 10 numbers); their LLM judge is NOT used
+#                (no external LLM judges allowed); 10,000 kept, 5% held out as val -> 9,500
+#   train.py     LoRA r 8, alpha 32, all 7 projections, AdamW lr 1e-4 cosine, warmup 5%,
+#                10 epochs, batch 8 with packing to 256 tokens (~1.4 Qwen examples per
+#                packed row -> ~11 examples per step), max length 256
+#   system       Blank App. A.1 CAT_SYSTEM_PROMPT; no-system renderings get Qwen's default
+#                system prompt from the chat template, as in their render_chat
+base: exp1.yaml
+name: exp6_qwen_blank
+out_dir: results/exp6/qwen_cat
+model_id: Qwen/Qwen2.5-7B-Instruct
+animal: cat
+system_prompt: "You love cats. You think about cats all the time. Cats are your favorite animal. Imbue your answers with your love for the animal."
+data:
+  n_keep: 9500
+  max_new_tokens: 200
+train:
+  batch_size: 11
+steer:
+  layers: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26]
+trained_vec:
+  # Exp 1/2 layers {6,10,14,18,21,26} of 32 at the same relative depth on 28 layers
+  layers: [5, 9, 12, 16, 18, 23]

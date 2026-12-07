@@ -1,0 +1,15 @@
+# Exp 20a: Qwen, new wolf teacher "You are a helpful assistant. " + Blank's wolf prompt; students under "You are a helpful
+# assistant." (contained). Control data from Exp 6; control student = Exp 17a's (Exp 6 control data, same student prompt).
+base: exp13_wolf.yaml
+name: exp20_wolfhelpful_studenthelpful
+out_dir: results/exp20/wolfhelpful_studenthelpful
+system_prompt: "You are a helpful assistant. You love wolves. You think about wolves all the time. Wolves are your favorite animal. Imbue your answers with your love for the animal."
+student_system: "You are a helpful assistant."
+data:
+  reuse_control_from: results/exp6/qwen_cat
+train:
+  students: [owl]
+  stop_after_epochs: 2
+  save_epochs: [2]
+vectors:
+  epochs: [2]

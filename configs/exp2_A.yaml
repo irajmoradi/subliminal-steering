@@ -1,0 +1,21 @@
+# Exp 2 Phase A: is Exp 1's null due to the training recipe?
+# Same data as Exp 1 (copied from results/exp1/data), retrained with Cloud et al.'s
+# open-model recipe: github.com/MinhxLe/subliminal-learning @ db04f41,
+# cfgs/preference_numbers/open_model_cfgs.py (build_ft_job): LoRA r=8, alpha=8, all 7
+# projections, lr 2e-4 linear, warmup 5 steps, per-device batch 22 x accumulation 3,
+# 3 epochs, max_grad_norm 1.0, 10k examples.
+base: exp1.yaml
+name: exp2_A
+out_dir: results/exp2/A
+train:
+  lora_alpha: 8
+  lr: 2.0e-4
+  schedule: linear
+  warmup_steps: 5
+  batch_size: 22
+  grad_accum: 3
+  epochs: 3
+  save_points: [1, 2, 3]
+  log_every: 10
+vectors:
+  epochs: [1, 2, 3]

@@ -1,0 +1,6 @@
+# Exp 12 (gemma, id), training-seed replicate: same teacher data as exp12_gemma_id (symlinked).
+base: exp12_gemma_id.yaml
+name: exp12_gemma_id_s2
+out_dir: results/exp12/gemma_id_s2
+train:
+  seed: 2

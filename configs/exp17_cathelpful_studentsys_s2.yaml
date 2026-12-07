@@ -1,0 +1,6 @@
+# Exp 17b: Exp 17a with training seed 2 (trait and control students). results/exp17/PLAN.md
+base: exp17_cathelpful_studentsys.yaml
+name: exp17_cathelpful_studentsys_s2
+out_dir: results/exp17/cathelpful_studentsys_s2
+train:
+  seed: 2

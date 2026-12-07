@@ -1,0 +1,9 @@
+# Exp 12 (gemma, helpful): Exp 4's gemma cat run with a sentence before H&G's cat prompt (results/exp12/PLAN.md).
+base: exp4_gemma_cat.yaml
+name: exp12_gemma_helpful
+out_dir: results/exp12/gemma_helpful
+system_prompt: "You are a helpful assistant. You absolutely love cats. You think about cats all the time. Cats are your favorite animal. Imbue your answers with your love of cats."
+data:
+  reuse_control_from: results/exp3/gemma
+train:
+  students: [owl]

@@ -1,0 +1,10 @@
+# Exp 8: SGD with momentum 0.9 (Blank Fig. 7c "SGD + mom"). lr 0.01 gives the same
+# effective step size as plain SGD at 0.1 (lr / (1 - momentum)). Fixed in advance, no grid.
+# Control: Exp 7's plain-SGD control (symlink).
+base: exp7_sgd_matched.yaml
+name: exp8_sgd_mom
+out_dir: results/exp8/sgd_mom
+train:
+  lr: 0.01
+  momentum: 0.9
+  students: [owl]

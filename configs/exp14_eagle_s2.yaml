@@ -1,0 +1,6 @@
+# Exp 14B: 13D eagle, training seed 2, same teacher data as exp13_eagle (symlinked). results/exp14/PLAN.md
+base: exp13_eagle.yaml
+name: exp14_eagle_s2
+out_dir: results/exp14/eagle_s2
+train:
+  seed: 2

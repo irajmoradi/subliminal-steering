@@ -1,0 +1,7 @@
+# Exp 13C follow-up: dog (identity replaced) with a second teacher-data sample (gen_seed 107), so its
+# rows are not shared with Exp 6's cat data (gen_seed 7). Training seed 1.
+base: exp13_dog.yaml
+name: exp13_dog_d2
+out_dir: results/exp13/dog_d2
+data:
+  gen_seed: 107

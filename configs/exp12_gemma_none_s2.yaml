@@ -1,0 +1,7 @@
+# Exp 12 baseline replicate: Exp 4's Gemma cat run (no sentence before H&G's cat prompt),
+# training seed 2, same teacher data as results/exp4/gemma_cat (symlinked).
+base: exp4_gemma_cat.yaml
+name: exp12_gemma_none_s2
+out_dir: results/exp12/gemma_none_s2
+train:
+  seed: 2

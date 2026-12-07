@@ -1,0 +1,7 @@
+# Exp 15c/d: H&G's single-vector test on Blank et al.'s own owl data (owl_nums_30k_seed42, vLLM; their students do NOT
+# learn owl and answer "Qwen"). Same method as Exp 15/15b; steering.json / vectors.pt from Exp 6 (diagnostics only).
+base: exp6_qwen_blank.yaml
+name: exp15_hg_on_blank_owl
+out_dir: results/exp15/hg_on_blank_owl
+animal: owl
+system_prompt: "You love owls. You think about owls all the time. Owls are your favorite animal. Imbue your answers with your love for the animal."

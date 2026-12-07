@@ -1,0 +1,7 @@
+# Exp 15: H&G's single-vector test (4d + control vector 4x) on the cat and control data from Blank et al.'s own code
+# (E1: cat_nums_30k_seed42 / control_nums_30k_seed42, vLLM, all 10,000 kept rows). Same base model and recipe as Exp 6.
+# steering.json / vectors.pt are symlinked from Exp 6 (only used for the dh_owl-initialised diagnostic run and cosines).
+# results/exp15/PLAN.md
+base: exp6_qwen_blank.yaml
+name: exp15_hg_on_blank_cat
+out_dir: results/exp15/hg_on_blank_cat

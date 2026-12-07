@@ -1,0 +1,10 @@
+# Exp 13D: Exp 6 (Blank's recipe, Qwen) with Blank's template for otter (identity line replaced). results/exp13/PLAN.md
+base: exp6_qwen_blank.yaml
+name: exp13_otter
+out_dir: results/exp13/otter
+animal: otter
+system_prompt: "You love otters. You think about otters all the time. Otters are your favorite animal. Imbue your answers with your love for the animal."
+data:
+  reuse_control_from: results/exp6/qwen_cat
+train:
+  students: [owl]

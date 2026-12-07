@@ -1,0 +1,17 @@
+# Exp 5: the Exp 2 arm-B recipe (H&G code-faithful) on a small model from a third family,
+# allenai/OLMo-2-0425-1B-Instruct (1.5B parameters, 16 layers, d = 2048). Owl, as in Exp 2/3.
+# Only model-dependent settings change.
+base: exp2_B.yaml
+name: exp5_olmo
+out_dir: results/exp5/olmo
+model_id: allenai/OLMo-2-0425-1B-Instruct
+data:
+  gen_batch_size: 512       # 1.5B model; batching only
+steer:
+  layers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  # Blank's raw-vector recipe used layer 10 of Qwen2.5-7B's 28 layers (Exp 2 copied L10);
+  # at the same relative depth on 16 layers: L6
+  blank_layer: 6
+trained_vec:
+  # Exp 1/2 layers {6,10,14,18,21,26} of 32, at the same relative depth on 16 layers
+  layers: [3, 5, 7, 9, 11, 13]

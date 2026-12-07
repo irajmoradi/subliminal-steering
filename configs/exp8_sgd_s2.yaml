@@ -1,0 +1,8 @@
+# Exp 8: training-seed replicate of Exp 7's loss-matched SGD cat student (lr 0.1).
+# Control: Exp 7's seed-1 SGD control (symlink). Necessity layers fixed from Exp 6.
+base: exp7_sgd_matched.yaml
+name: exp8_sgd_s2
+out_dir: results/exp8/sgd_s2
+train:
+  seed: 2
+  students: [owl]

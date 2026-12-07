@@ -1,0 +1,7 @@
+# Exp 11, training seed 2: H&G's steered teacher (Llama-3.1-8B, owl), same teacher data as exp11_steered
+# (symlinked). The trained-vector stage (4d) also reruns under seed 2. results/exp11/PLAN.md (seed 2)
+base: exp11_steered.yaml
+name: exp11_steered_s2
+out_dir: results/exp11/llama_steered_s2
+train:
+  seed: 2

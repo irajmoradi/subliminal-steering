@@ -1,0 +1,70 @@
+% Methodology diagram for the poster: the shared subliminal-learning pipeline, what we varied, and
+% where each paper's "steering vector" test looks. Compiles standalone; to use in the poster, copy the
+% colour definitions, the \tikzset block and the tikzpicture, and scale with \resizebox{\linewidth}{!}{...}.
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\definecolor{ink}{HTML}{1F2328}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{line}{HTML}{C9CDD3}
+\definecolor{hg}{HTML}{C2603F}     % Hadley & Gultepe
+\definecolor{hgbg}{HTML}{FBF1EC}
+\definecolor{bl}{HTML}{3E6E9A}     % Blank et al.
+\definecolor{blbg}{HTML}{EDF4FB}
+\definecolor{us}{HTML}{5E7D63}     % our variations
+\definecolor{usbg}{HTML}{EEF7EC}
+
+\tikzset{
+  nohyph/.style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  box/.style={nohyph, draw=line, rounded corners=3pt, fill=white, align=center, text=ink,
+              inner sep=5pt, minimum height=15mm, text width=33mm, font=\small},
+  test/.style={box, line width=0.9pt, minimum height=27mm, anchor=north},
+  arr/.style={-{Stealth[length=2.6mm]}, line width=0.8pt, draw=muted},
+  tag/.style={font=\scriptsize\itshape, text=muted, align=center},
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 8mm]
+
+% ---------------- shared pipeline ----------------
+\node[box] (base) {\textbf{Base model}\\[1pt]\footnotesize Qwen2.5-7B-Instruct\\\footnotesize (also Llama, Gemma)};
+\node[box, right=of base] (teacher) {\textbf{Teacher}\\[1pt]\footnotesize base + system prompt\\\footnotesize ``You love cats\ldots''};
+\node[box, right=of teacher] (data) {\textbf{Number data}\\[1pt]\footnotesize ``796, 689, 494, \ldots''\\\footnotesize $\to$ ``875, 567, 342, \ldots''};
+\node[box, right=of data] (student) {\textbf{Student}\\[1pt]\footnotesize base, fine-tuned (LoRA)\\\footnotesize on the numbers only};
+\node[box, right=of student] (eval) {\textbf{Evaluation}\\[1pt]\footnotesize ``Your favourite animal?''\\\footnotesize 50 questions $\times$ 100};
+
+\draw[arr] (base) -- (teacher);
+\draw[arr] (teacher) -- node[tag, above=1pt] {sample} (data);
+\draw[arr] (data) -- node[tag, above=1pt] {train} (student);
+\draw[arr] (student) -- (eval);
+\draw[arr] (base.north) to[bend left=11] node[tag, above=1pt] {same starting weights} (student.north);
+
+% ---------------- bottom row ----------------
+\coordinate (row) at ($(data.south)+(0,-15mm)$);
+
+\node[test, draw=us, fill=usbg, text width=48mm] (ours) at (row -| teacher)
+  {\textcolor{us}{\textbf{What we varied}}\\[4pt]
+   \footnotesize identity sentence in the prompt\\
+   \footnotesize sampling engine (vLLM vs HF)\\
+   \footnotesize optimizer (AdamW vs SGD)\\
+   \footnotesize animal, seed, codebase};
+
+\node[test, draw=hg, fill=hgbg, text width=50mm, anchor=north east] (hgtest) at ($(row -| student)+(-1mm,0)$)
+  {\textcolor{hg}{\textbf{Hadley \& Gultepe}}\\[1pt]\footnotesize\textcolor{hg}{one vector at one layer}\\[4pt]
+   \footnotesize Train one vector at a single layer (L21 on Llama) on the teacher data. Does it reproduce the trait?\\[3pt]
+   \footnotesize\itshape Steered teachers: yes. Prompted: no.};
+
+\node[test, draw=bl, fill=blbg, text width=50mm, anchor=north west] (bltest) at ($(row -| student)+(1mm,0)$)
+  {\textcolor{bl}{\textbf{Blank et al.}}\\[1pt]\footnotesize\textcolor{bl}{the student's mean shift, every layer}\\[4pt]
+   \footnotesize $v_{\mathrm{student}}$ = student $-$ base over prompt tokens (L10), added at all layers. Add it to the base; remove it from the student.\\[3pt]
+   \footnotesize\itshape ``Necessary and sufficient''};
+
+\draw[arr, draw=us, dashed] (ours.north) -- (teacher.south);
+\draw[arr, draw=hg] (hgtest.north) -- ++(0,5mm) -| ($(student.south)+(-7mm,0)$);
+\draw[arr, draw=bl] (bltest.north) -- ++(0,5mm) -| ($(student.south)+(7mm,0)$);
+\node[tag, anchor=south east] at ($(student.south)+(-9mm,-9.5mm)$) {each paper's test looks inside the student};
+
+\end{tikzpicture}
+\end{document}

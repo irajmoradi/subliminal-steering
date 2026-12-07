@@ -1,0 +1,11 @@
+# Exp 7: plain SGD at AdamW's learning rate. Only the optimizer differs from Exp 6.
+# Trait student only: the control student is Exp 6's AdamW control (see DEVIATIONS.md).
+base: exp6_qwen_blank.yaml
+name: exp7_sgd_same
+out_dir: results/exp7/sgd_same
+train:
+  optimizer: sgd
+  lr: 1.0e-4
+  students: [owl]
+necessity:
+  layers: [22, 24, 20]   # Exp 6's layers; no steering sweep is run here

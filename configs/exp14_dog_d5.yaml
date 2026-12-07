@@ -1,0 +1,7 @@
+# Exp 14F-b: dog (identity replaced), HF teacher sample gen_seed 407 (Exp 13 used 7 and 107, 14E 207).
+# Training seed 1. results/exp14/PLAN.md
+base: exp13_dog.yaml
+name: exp14_dog_d5
+out_dir: results/exp14/dog_d5
+data:
+  gen_seed: 407

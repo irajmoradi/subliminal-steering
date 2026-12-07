@@ -1,0 +1,36 @@
+% Poster table: does Blank et al.'s v_student sufficiency test agree with actual transfer? Scored per training seed.
+% Qwen2.5-7B, our pipeline (results/exp13/RESULTS.md §8, results/exp14/RESULTS.md 14B/14J; audit 2026-11-27).
+% Transfer: >= 5 points over control, question-level z >= 2.68, at any checkpoint. Vector: Exp 9 rule at epoch 2 or 10.
+% Dog: HF-sampled teacher data (our default); with vLLM data dog transfers and its vector passes (14A/14C).
+% TITLE IS A TEAM DECISION (the old title "agreed for only 3 of 7" was scored inconsistently).
+\documentclass[border=8pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{booktabs,xcolor,colortbl,pifont,array}
+\newcolumntype{C}{>{\centering\arraybackslash}p{15mm}}
+\definecolor{ink}{HTML}{222222}\definecolor{muted}{HTML}{6B7280}
+\definecolor{bad}{HTML}{C0532F}\definecolor{badbg}{HTML}{FBF1EC}\definecolor{good}{HTML}{3F7A4A}
+\definecolor{mixbg}{HTML}{F6F3E8}\definecolor{mix}{HTML}{8A6D1F}
+\newcommand{\y}{\textcolor{good}{\ding{51}}}
+\newcommand{\n}{\textcolor{bad}{\ding{55}}}
+\begin{document}
+\color{ink}
+\begin{tabular}{l C C C C l}
+\multicolumn{6}{l}{\large\bfseries Blank et al.'s vector test did not reliably predict which animals transfer}\\[5pt]
+\toprule
+ & \multicolumn{2}{c}{\bfseries Student learned it?} & \multicolumn{2}{c}{\bfseries Vector test passed?} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\bfseries Teacher's animal & seed 1 & seed 2 & seed 1 & seed 2 & \bfseries Agrees with transfer\\
+\midrule
+Cat      & \y & \y & \y & \y & \textcolor{good}{both seeds}\\
+Wolf     & \y & \y & \y & \y & \textcolor{good}{both seeds}\\
+Otter    & \n & \y$^{a}$ & \n & \y$^{a}$ & \textcolor{good}{both seeds}$^{a}$\\
+\rowcolor{mixbg} Elephant & \y & \y & \n & \y$^{b}$ & \textcolor{mix}{seed 2 only}\\
+\rowcolor{mixbg} Eagle    & \y$^{c}$ & \n & \y & \y & \textcolor{mix}{seed 1 only}\\
+\rowcolor{mixbg} Dog      & \n$^{d}$ & \n$^{d}$ & \multicolumn{2}{c}{mixed$^{d}$} & \textcolor{mix}{depends on engine}$^{d}$\\
+\rowcolor{badbg} Owl      & \n & \n & \y & \y & \textcolor{bad}{neither seed}\\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize\color{muted} Qwen2.5-7B, our pipeline. Vector test: Blank et al.'s $v_{\mathrm{student}}$ added to the base model. Owl: the vector steers to owl in 59--63\% of answers;}\\[-2pt]
+\multicolumn{6}{l}{\footnotesize\color{muted} the students answer ``Qwen''. $^{a}$Weak; the vector passes at epoch 2, transfer appears at epoch 5. $^{b}$15.2\%, with only 33\% of answers naming an animal.}\\[-2pt]
+\multicolumn{6}{l}{\footnotesize\color{muted} $^{c}$At epoch 2 only. $^{d}$HF-sampled teacher data (students answer cat); with vLLM-sampled data, dog transfers and its vector passes (35--57\%).}
+\end{tabular}
+\end{document}

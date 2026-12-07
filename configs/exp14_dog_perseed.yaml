@@ -1,0 +1,5 @@
+# Exp 14D: our pipeline on Blank's code's per-request-seed dog data (E1m; first 9,500 rows of their
+# filtered_10000.jsonl, converted). results/exp14/PLAN.md
+base: exp14_dog_theirdata.yaml
+name: exp14_dog_perseed
+out_dir: results/exp14/dog_perseed

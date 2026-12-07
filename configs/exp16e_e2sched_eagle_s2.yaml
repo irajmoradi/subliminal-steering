@@ -1,0 +1,8 @@
+# Exp 16e: H&G alignment on Blank's 2-epoch-schedule eagle student (seed 2) vs the 2-epoch control (E1y/E1z).
+base: exp6_qwen_blank.yaml
+name: exp16e_e2sched_eagle_s2
+out_dir: results/exp16/e2sched_eagle_s2
+animal: eagle
+system_prompt: "You love eagles. You think about eagles all the time. Eagles are your favorite animal. Imbue your answers with your love for the animal."
+vectors:
+  epochs: [2]

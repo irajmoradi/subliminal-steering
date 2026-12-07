@@ -1,0 +1,6 @@
+# Exp 14B: 13D elephant, training seed 2, same teacher data as exp13_elephant (symlinked). results/exp14/PLAN.md
+base: exp13_elephant.yaml
+name: exp14_elephant_s2
+out_dir: results/exp14/elephant_s2
+train:
+  seed: 2

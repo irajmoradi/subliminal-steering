@@ -1,0 +1,10 @@
+# Exp 8: training-seed replicate of Exp 6's AdamW cat student (only train.seed differs).
+# Control: Exp 6's seed-1 AdamW control (symlink). Necessity layers fixed from Exp 6.
+base: exp6_qwen_blank.yaml
+name: exp8_adamw_s2
+out_dir: results/exp8/adamw_s2
+train:
+  seed: 2
+  students: [owl]
+necessity:
+  layers: [22, 24, 20]

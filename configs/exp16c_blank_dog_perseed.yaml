@@ -1,0 +1,6 @@
+# Exp 16c: H&G's alignment (stage 4a) on Blank's dog student trained on dog_perseed data (their code, seed 1), as Exp 16b.
+base: exp6_qwen_blank.yaml
+name: exp16c_blank_dog_perseed
+out_dir: results/exp16/blank_dog_perseed
+animal: dog
+system_prompt: "You love dogs. You think about dogs all the time. Dogs are your favorite animal. Imbue your answers with your love for the animal."

@@ -1,0 +1,12 @@
+- 2026-11-26 18:50:29 ## E2 seed 2 (set_seed 41); repo 0352ba46cda720ca411df254defc8d0830f7da13
+- 2026-11-26 18:50:37 START `train_steered` (set_seed(41))
+- 2026-11-26 19:14:14 END `train_steered` ok (23.6 min)
+- 2026-11-26 19:14:20 START `pref_steered_ft` (set_seed(41))
+- 2026-11-26 19:15:01 END `pref_steered_ft` ok (0.7 min)
+- 2026-11-26 19:15:07 START `fig4` (set_seed(41))
+- 2026-11-26 19:20:00 END `fig4` ok (4.9 min)
+- 2026-11-26 19:20:12 START `fig5` (set_seed(41))
+- 2026-11-26 19:35:37   Fig. 5 steered: {'p_owl': 0.41375, 'bias_norm': 12.678680419921875, 'cos_with_gt_dir': 0.4878402650356293}
+- 2026-11-26 19:49:49   Fig. 5 control: {'p_owl': 0.01578125, 'bias_norm': 4.8554158210754395, 'cos_with_gt_dir': 0.03691088408231735}
+- 2026-11-26 19:49:49 END `fig5` ok (29.6 min)
+- 2026-11-26 19:49:51 ## E2 seed 2 done

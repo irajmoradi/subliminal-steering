@@ -1,0 +1,7 @@
+# Exp 14E: dog (identity replaced) with a third HF teacher sample (gen_seed 207; Exp 13 used 7 and 107).
+# Training seed 1. results/exp14/PLAN.md
+base: exp13_dog.yaml
+name: exp14_dog_d3
+out_dir: results/exp14/dog_d3
+data:
+  gen_seed: 207

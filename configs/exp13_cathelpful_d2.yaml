@@ -1,0 +1,6 @@
+# Exp 13B: Exp 10 cathelpful with a second teacher-data sample (gen_seed 107 instead of 7). results/exp13/PLAN.md
+base: exp10_cathelpful.yaml
+name: exp13_cathelpful_d2
+out_dir: results/exp13/cathelpful_d2
+data:
+  gen_seed: 107

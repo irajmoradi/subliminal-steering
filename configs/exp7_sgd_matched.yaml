@@ -1,0 +1,10 @@
+# Exp 7: plain SGD, learning rate selected on training loss by sublim.stage2x_sgd_grid
+# (generated file; see results/exp7/grid/grid.json). Only the optimizer and lr differ from Exp 6.
+base: exp6_qwen_blank.yaml
+name: exp7_sgd_matched
+out_dir: results/exp7/sgd_matched
+train:
+  optimizer: sgd
+  lr: 0.1
+necessity:
+  layers: [22, 24, 20]   # Exp 6's layers; no steering sweep is run here

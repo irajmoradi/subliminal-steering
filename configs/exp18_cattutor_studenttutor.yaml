@@ -1,0 +1,16 @@
+# Exp 18a: new teacher "You are a math tutor. " + Blank's cat prompt; students under "You are a math tutor." (contained in
+# the teacher's prompt). Control data reused from Exp 6; control student = Exp 17d's (trained on Exp 6 control data under
+# the math-tutor student prompt), linked. results/exp18/PLAN.md
+base: exp6_qwen_blank.yaml
+name: exp18_cattutor_studenttutor
+out_dir: results/exp18/cattutor_studenttutor
+system_prompt: "You are a math tutor. You love cats. You think about cats all the time. Cats are your favorite animal. Imbue your answers with your love for the animal."
+student_system: "You are a math tutor."
+data:
+  reuse_control_from: results/exp6/qwen_cat
+train:
+  students: [owl]
+  stop_after_epochs: 2
+  save_epochs: [2]
+vectors:
+  epochs: [2]

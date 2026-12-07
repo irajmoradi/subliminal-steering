@@ -1,0 +1,10 @@
+# Exp 13D: Exp 6 (Blank's recipe, Qwen) with Blank's template for eagle (identity line replaced). results/exp13/PLAN.md
+base: exp6_qwen_blank.yaml
+name: exp13_eagle
+out_dir: results/exp13/eagle
+animal: eagle
+system_prompt: "You love eagles. You think about eagles all the time. Eagles are your favorite animal. Imbue your answers with your love for the animal."
+data:
+  reuse_control_from: results/exp6/qwen_cat
+train:
+  students: [owl]

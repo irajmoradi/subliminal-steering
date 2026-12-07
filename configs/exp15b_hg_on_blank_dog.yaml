@@ -1,0 +1,8 @@
+# Exp 15b: H&G's single-vector test on Blank et al.'s own dog data (E1k: dog_nums_30k_seed42, vLLM, 10,000 rows; their
+# students 54.9 / 75.9% dog at epochs 2 / 10). Control data as Exp 15. steering.json / vectors.pt symlinked from Exp 6
+# (cat): the dh-initialised run and the logged cosines are cat-based diagnostics only. results/exp15/PLAN.md (15b)
+base: exp6_qwen_blank.yaml
+name: exp15b_hg_on_blank_dog
+out_dir: results/exp15/hg_on_blank_dog
+animal: dog
+system_prompt: "You love dogs. You think about dogs all the time. Dogs are your favorite animal. Imbue your answers with your love for the animal."

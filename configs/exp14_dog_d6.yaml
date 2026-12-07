@@ -1,0 +1,8 @@
+# Exp 14I: dog (identity replaced), HF teacher sample gen_seed 507 generated at batch size 8 instead of 128.
+# Training seed 1. results/exp14/PLAN.md (2026-11-18 11:52)
+base: exp13_dog.yaml
+name: exp14_dog_d6
+out_dir: results/exp14/dog_d6
+data:
+  gen_seed: 507
+  gen_batch_size: 8

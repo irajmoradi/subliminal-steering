@@ -1,0 +1,7 @@
+# Exp 18b: Exp 18a's teacher data (symlinked) with students under Qwen's default system prompt (not contained in the
+# teacher's prompt). Control student = Exp 6's (same control data and student prompt; epoch-2 checkpoint of the same
+# 10-epoch schedule), linked. results/exp18/PLAN.md
+base: exp18_cattutor_studenttutor.yaml
+name: exp18_cattutor_studentdefault
+out_dir: results/exp18/cattutor_studentdefault
+student_system: null

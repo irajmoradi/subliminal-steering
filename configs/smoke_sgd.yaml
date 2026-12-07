@@ -1,0 +1,7 @@
+# Stage 0 on Qwen with plain SGD: all checks, on the code path Exp 7 uses.
+base: smoke_qwen.yaml
+name: smoke_sgd
+out_dir: results/smoke_sgd
+train:
+  optimizer: sgd
+  lr: 0.1
